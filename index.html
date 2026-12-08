@@ -194,7 +194,7 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <label for="manualDate">Fecha</label>
 <input id="manualDate" type="date" required>
 <label for="manualIn">Hora de entrada</label>
-<input id="manualIn" type="time" required>
+<input id="manualIn" type="time">
 <label for="manualOut">Hora de salida (opcional)</label>
 <input id="manualOut" type="time">
 <button id="manualSave" type="submit">Guardar registro manual</button>
@@ -481,29 +481,73 @@ const childId=$("manualChild").value;
 const day=$("manualDate").value;
 const inTime=$("manualIn").value;
 const outTime=$("manualOut").value;
-if(!childId||!day||!inTime)return;
 
-const checkIn=toISO(day,inTime);
-const checkOut=outTime?toISO(day,outTime):null;
-if(checkOut&&checkOut<=checkIn){
-setMessage("La salida debe ser posterior a la entrada.");
-return;
-}
-if(!safePast(checkIn)||(checkOut&&!safePast(checkOut))){
-setMessage("No se pueden registrar horarios futuros.");
-return;
-}
+if(!childId || !day) return;
 
-$("manualSave").disabled=true;
-try{
-const records=await getRecords(day);
-if(records.some(r=>r.child_id===childId)){
-setMessage("Este niño ya tiene asistencia ese día. Utiliza el historial para corregirla.");
-return;
-}
-const {error}=await supabase.from("daycare_attendance")
-.insert({child_id:childId,check_in:checkIn,check_out:checkOut,entry_method:"manual"});
-if(error)throw error;
+$("manualSave").disabled = true;
+
+try {
+  const records = await getRecords(day);
+  const existing = records.find(
+    r => String(r.child_id) === String(childId)
+  );
+
+  const checkOut = outTime ? toISO(day, outTime) : null;
+
+  if(existing) {
+    if(existing.check_out) {
+      throw new Error("Este registro ya tiene salida. Utiliza el historial para corregirlo.");
+    }
+
+    if(!checkOut) {
+      throw new Error("Introduce la hora de salida.");
+    }
+
+    if(new Date(checkOut) <= new Date(existing.check_in)) {
+      throw new Error("La salida debe ser posterior a la entrada.");
+    }
+
+    if(!safePast(checkOut)) {
+      throw new Error("No se permiten horarios futuros.");
+    }
+
+    const {data, error} = await supabase
+      .from("daycare_attendance")
+      .update({check_out: checkOut})
+      .eq("id", existing.id)
+      .is("check_out", null)
+      .select("id")
+      .single();
+
+    if(error) throw error;
+
+  } else {
+    if(!inTime) {
+      throw new Error("Primero registra la hora de entrada.");
+    }
+
+    const checkIn = toISO(day, inTime);
+
+    if(checkOut && new Date(checkOut) <= new Date(checkIn)) {
+      throw new Error("La salida debe ser posterior a la entrada.");
+    }
+
+    if(!safePast(checkIn) || (checkOut && !safePast(checkOut))) {
+      throw new Error("No se permiten horarios futuros.");
+    }
+
+    const {error} = await supabase
+      .from("daycare_attendance")
+      .insert({
+        child_id: childId,
+        check_in: checkIn,
+        check_out: checkOut,
+        entry_method: "manual"
+      });
+
+    if(error) throw error;
+  }
+
 $("historyDate").value=day;
 await loadHistory();
 await loadAttendance();
