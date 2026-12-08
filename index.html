@@ -1084,36 +1084,49 @@ async function generateParentReport() {
     if (error) throw error;
 
     const labels = {
-      alimentacion: "🍎 Alimentación",
-      panales: "🍼 Pañales",
-      bano: "🚽 Potty / Toilet",
-      siesta: "🌙 Siesta",
-      estado_animo: "💗 Estado de ánimo",
-      observaciones: "📝 Observaciones"
-    };
+  alimentacion: "🍎 Alimentación / Meals",
+  panales: "🍼 Pañales / Diapers",
+  bano: "🚽 Uso del baño / Potty",
+  siesta: "🌙 Siesta / Nap",
+  actividades: "🎨 Actividades / Activities",
+  estado_animo: "💗 Estado de ánimo / Mood",
+  observaciones: "📝 Observaciones / Notes"
+};
 
     const lines = [
-      "💗 LITTLE ANGELS DAYCARE",
-      "Que el amor sea tu guía",
-      "",
-      "Reporte de: " + (child?.name || "Niño"),
-      "Fecha: " + day,
-      ""
-    ];
-
+  "💗 LITTLE ANGELS DAYCARE",
+  "Que el amor sea tu guía",
+  "Let love be your guide",
+  "",
+  "Reporte diario / Daily Report",
+  "",
+  "Niño / Child: " + (child?.name || "Niño / Child"),
+  "Fecha / Date: " + day,
+  ""
+];
+const bilingualDetails = {
+  "Urinated": "Pipí / Urinated",
+  "Normal bowel movement": "Popó normal / Normal bowel movement",
+  "Soft stool": "Popó blanda / Soft stool",
+  "Hard stool": "Popó dura / Hard stool",
+  "Diarrhea": "Diarrea / Diarrhea",
+  "Potty accident": "Accidente / Potty accident",
+  "Potty attempt - no result": "Intentó sin éxito / Potty attempt - no result"
+};
     const records = (data || []).filter(
       record => record.category !== "actividades"
     );
 
     if (!records.length) {
-      lines.push("No hay registros para esta fecha.");
+      lines.push("No hay registros para esta fecha / No records for this date");
     } else {
       for (const record of records) {
         const time = formatTime(record.activity_time);
         const category = labels[record.category] || record.category;
 
         lines.push(category);
-        lines.push(time + " — " + record.details);
+        const detail = String(record.details ?? "").trim();
+lines.push(time + " — " + (bilingualDetails[detail] || detail));
         lines.push("");
       }
     }
