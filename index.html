@@ -85,12 +85,26 @@ label { display:block; margin-top:10px; font-weight:bold; }
         <option value="">Seleccionar</option>
         <option value="alimentacion">Alimentación</option>
         <option value="panales">Pañales</option>
+        <option value="bano">Uso del baño</option>
         <option value="siesta">Siesta</option>
         <option value="actividades">Actividades</option>
         <option value="estado_animo">Estado de ánimo</option>
         <option value="observaciones">Observaciones</option>
       </select>
-
+      
+<div id="pottyOptions" hidden>
+  <label for="pottyType">Uso del baño</label>
+  <select id="pottyType">
+    <option value="">Seleccionar</option>
+    <option value="Urinated">Pipí</option>
+    <option value="Normal bowel movement">Popó normal</option>
+    <option value="Soft stool">Popó blanda</option>
+    <option value="Hard stool">Popó dura</option>
+    <option value="Diarrhea">Diarrea</option>
+    <option value="Potty accident">Accidente</option>
+    <option value="Potty attempt - no result">Intentó sin éxito</option>
+  </select>
+</div>
       <label for="reportDetails">Detalles</label>
       <textarea id="reportDetails" rows="3" required
         placeholder="Describe lo que ocurrió"></textarea>
@@ -982,6 +996,7 @@ async function loadReportHistory(){
     const categories={
       alimentacion:"🍎 Alimentación",
       panales:"🍼 Pañales",
+      bano:"🚽 Uso del baño",
       siesta:"🌙 Siesta",
       actividades:"🎨 Actividades",
       estado_animo:"💗 Estado de ánimo",
@@ -1071,6 +1086,7 @@ async function generateParentReport() {
     const labels = {
       alimentacion: "🍎 Alimentación",
       panales: "🍼 Pañales",
+      bano: "🚽 Potty / Toilet",
       siesta: "🌙 Siesta",
       estado_animo: "💗 Estado de ánimo",
       observaciones: "📝 Observaciones"
@@ -1494,6 +1510,22 @@ async function saveAbsence(status) {
 
 $("markAbsent").onclick = () => saveAbsence("absent");
 $("markClosed").onclick = () => saveAbsence("closed"); 
+  $("reportCategory").addEventListener("change", () => {
+  const isPotty = $("reportCategory").value === "bano";
+  $("pottyOptions").hidden = !isPotty;
+  $("pottyType").required = isPotty;
+  $("pottyType").value = "";
+  $("reportDetails").value = "";
+});
+
+$("pottyType").addEventListener("change", () => {
+  $("reportDetails").value = $("pottyType").value;
+});
+
+$("reportForm").addEventListener("reset", () => {
+  $("pottyOptions").hidden = true;
+  $("pottyType").required = false;
+});
 </script>
 </body>
 </html>
