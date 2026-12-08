@@ -1133,6 +1133,7 @@ lines.push(time + " — " + (bilingualDetails[detail] || detail));
 
     const report = lines.join("\n");
     output.textContent = report;
+    output.style.whiteSpace = "pre-wrap";
 
     $("copyParentReport").onclick = () => {
       navigator.clipboard.writeText(report)
