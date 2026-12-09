@@ -300,10 +300,10 @@ label { display:block; margin-top:10px; font-weight:bold; }
 </details>
   <hr>
 
-<h2>Historial individual en PDF</h2>
+<h2>Historial de siestas en PDF</h2>
 
 <p class="small">
-Selecciona un niño y el período que deseas descargar.
+Selecciona un niño o Todos los niños y el período que deseas descargar.
 </p>
 
 <label for="napPdfStart">Fecha inicial</label>
@@ -1367,10 +1367,7 @@ $("logout").addEventListener("click", () => {
   const startDay = $("napPdfStart").value;
   const endDay = $("napPdfEnd").value;
 
-  if (!childId) {
-    alert("Selecciona un solo niño.");
-    return;
-  }
+  
 
   if (!startDay || !endDay || startDay > endDay) {
     alert("Selecciona un período válido.");
@@ -1381,12 +1378,18 @@ $("logout").addEventListener("click", () => {
   button.disabled = true;
 
   try {
-    const child = childrenCache.find(
+const { data: allChildren, error: childrenError } = await supabase
+  .from("daycare_children")
+  .select("id,name");
+
+if (childrenError) throw childrenError;
+const child = childId
+  ? childrenCache.find(
       c => String(c.id) === String(childId)
-    );
+    )
+  : { name: "All Children" };
 
-    if (!child) throw Error("Niño no encontrado.");
-
+if (!child) throw Error("Niño no encontrado.");
     const [start] = dateRange(startDay);
     const [, end] = dateRange(endDay);
 
@@ -1394,15 +1397,21 @@ $("logout").addEventListener("click", () => {
     let offset = 0;
 
     while (true) {
-      const {data, error} = await supabase
-        .from("daycare_nap_checks")
-        .select("id,checked_at,position,breathing,notes,entry_method")
-        .eq("child_id", childId)
-        .gte("checked_at", start)
-        .lt("checked_at", end)
-        .order("checked_at", {ascending:true})
-        .order("id", {ascending:true})
-        .range(offset, offset + 499);
+      
+      let query = supabase
+  .from("daycare_nap_checks")
+  .select("id,child_id,checked_at,position,breathing,notes,entry_method")
+  .gte("checked_at", start)
+  .lt("checked_at", end)
+  .order("checked_at", {ascending:true})
+  .order("id", {ascending:true});
+
+if (childId) {
+  query = query.eq("child_id", childId);
+}
+
+const {data, error} = await query
+  .range(offset, offset + 499);
 
       if (error) throw error;
 
@@ -1451,15 +1460,17 @@ autoTable(doc, {
   theme: "grid",
 
   head: [[
-    "Date",
-    "Time",
-    "Position",
-    "Breathing",
-    "Entry",
-    "Notes"
-  ]],
+  "Child",
+  "Date",
+  "Time",
+  "Position",
+  "Breathing",
+  "Entry",
+  "Notes"
+]],
 
   body: records.map(r => [
+    allChildren.find(c => String(c.id) === String(r.child_id))?.name || String(r.child_id),
     new Date(r.checked_at).toLocaleDateString("en-US"),
     new Date(r.checked_at).toLocaleTimeString("en-US", {
       hour: "numeric",
@@ -1494,14 +1505,14 @@ autoTable(doc, {
   },
 
   columnStyles: {
-    0: { cellWidth: 27 },
-    1: { cellWidth: 25 },
-    2: { cellWidth: 40 },
-    3: { cellWidth: 35 },
-    4: { cellWidth: 23 },
-    5: { cellWidth: "auto" }
-  },
-
+  0: { cellWidth: 35 },
+  1: { cellWidth: 25 },
+  2: { cellWidth: 23 },
+  3: { cellWidth: 33 },
+  4: { cellWidth: 30 },
+  5: { cellWidth: 22 },
+  6: { cellWidth: "auto" }
+},
   didDrawPage: function () {
     doc.setTextColor(183, 110, 149);
     doc.setFontSize(18);
@@ -1516,7 +1527,10 @@ autoTable(doc, {
     });
 
     doc.setFontSize(10);
-    doc.text("Child: " + child.name, 10, 27);
+    doc.text(
+  childId ? "Child: " + child.name : "Children: All Children",
+  10, 27
+);
     doc.text("Period: " + startDay + " to " + endDay, 10, 32);
   }
 });
