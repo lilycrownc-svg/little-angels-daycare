@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<link rel="apple-touch-icon" href="29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png">  
 <meta charset="UTF-8">
+<link rel="apple-touch-icon" href="29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
 <style>
@@ -41,12 +41,12 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <section id="mfa" class="card hidden">
 <h2>ð VerificaciÃ³n de seguridad</h2>
 <div id="mfaSetup" class="hidden">
-<p>Primera configuraciÃ³n: abre ContraseÃ±as (Passwords) de Apple y agrega un cÃ³digo de verificaciÃ³n a tu cuenta del daycare usando esta clave.</p>
+<p>Primera configuraciÃ³n (solo una vez): copia la clave de abajo. Abre la app ContraseÃ±as de Apple, busca tu cuenta del daycare y configura un cÃ³digo de verificaciÃ³n con la clave copiada. Si ya existe un cÃ³digo anterior sin verificar, reemplÃ¡zalo.</p>
 <img id="mfaQr" alt="CÃ³digo QR" style="width:100%;max-width:240px;display:block;margin:auto;">
 <p>Clave de configuraciÃ³n (privada):</p>
 <p id="mfaSecret" style="overflow-wrap:anywhere;user-select:all;"></p>
 <button id="mfaCopy" type="button" class="secondary">Copiar clave de configuraciÃ³n</button>
-<p class="hint">Si ya guardaste una clave anterior sin verificar, reemplÃ¡zala por esta. No recargues la pÃ¡gina mientras configuras el cÃ³digo.</p>
+<p class="hint">No recargues esta pÃ¡gina ni abras otra configuraciÃ³n en otro dispositivo. Regresa aquÃ­ e introduce el cÃ³digo de seis dÃ­gitos reciÃ©n generado. Activa Fecha y hora automÃ¡ticas en Ajustes del iPad.</p>
 </div>
 <p>Introduce el cÃ³digo de 6 dÃ­gitos que aparece en ContraseÃ±as de Apple o tu autenticador.</p>
 <form id="mfaForm" onsubmit="return false">
@@ -365,7 +365,8 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 
 const supabase=createClient(
 "https://sxadwskxnfkucrzixvvp.supabase.co",
-"sb_publishable_nBZCY0fF6XdJl9I1Y6Mrqg_upzN2WIB"
+"sb_publishable_nBZCY0fF6XdJl9I1Y6Mrqg_upzN2WIB",
+{auth:{persistSession:true,autoRefreshToken:true}}
 );
 
 const $=id=>document.getElementById(id);
@@ -502,7 +503,7 @@ $("mfaForm").addEventListener("submit", async event => {
     await checkAccess(data.user);
   } catch(error) {
     $("mfaCode").value = "";
-    setMessage("No se pudo verificar. Revisa el cÃ³digo y vuelve a intentar. " + (error.code || ""));
+    setMessage(error.code === "mfa_verification_failed" ? "El cÃ³digo no coincide. Comprueba que ContraseÃ±as use la clave de ESTA pantalla y espera a que aparezca un cÃ³digo nuevo. Si la clave cambiÃ³, pulsa Cancelar e inicia sesiÃ³n otra vez para configurarla. No recargues mientras lo haces." : "No se pudo verificar: " + (error.message || error.code || "Error desconocido"));
   } finally {
     $("mfaVerify").disabled = false;
     $("mfaCancel").disabled = false;
@@ -2209,5 +2210,3 @@ try {
 </body>
 </html>
 
-
-     
