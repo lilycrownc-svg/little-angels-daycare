@@ -1924,6 +1924,127 @@ $("reportForm").addEventListener("reset", () => {
     button.disabled = false;
   }
 };
+
+  let appSyncChannel = null;
+let appSyncTimer = null;
+
+function isViewOpen(id) {
+  return !$(id).classList.contains("hidden");
+}
+
+async function refreshSyncedData() {
+  if (document.hidden) return;
+
+  const { data } = await supabase.auth.getSession();
+
+  if (!data.session || isViewOpen("login")) return;
+
+  try {
+    if (isViewOpen("attendance")) {
+      await loadAttendance();
+
+      if (!$("historyList").querySelector("form")) {
+        await loadHistory();
+      }
+    }
+
+    if (isViewOpen("naps")) {
+      await syncNapReminders();
+      await loadNapHistory();
+    }
+
+    if (isViewOpen("reports")) {
+      await loadReportHistory();
+    }
+
+    if (isViewOpen("parentReports")) {
+      if (
+        $("parentReportChild").value &&
+        $("parentReportDate").value &&
+        $("parentReportResult").textContent.trim()
+      ) {
+        await generateParentReport();
+      }
+    }
+
+  } catch (error) {
+    console.error("Error de sincronización:", error);
+  }
+}
+
+function scheduleAppSync() {
+  clearTimeout(appSyncTimer);
+
+  appSyncTimer = setTimeout(() => {
+    refreshSyncedData();
+  }, 500);
+}
+
+async function connectAppSync(session) {
+  if (appSyncChannel) {
+    await supabase.removeChannel(appSyncChannel);
+    appSyncChannel = null;
+  }
+
+  if (!session) return;
+
+  appSyncChannel = supabase
+    .channel("daycare-app-sync");
+
+  const tables = [
+    "daycare_attendance",
+    "daycare_absences",
+    "daycare_daily_reports",
+    "daycare_nap_checks"
+  ];
+
+  for (const table of tables) {
+    appSyncChannel.on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: table
+      },
+      () => {
+        scheduleAppSync();
+      }
+    );
+  }
+
+  appSyncChannel.subscribe(status => {
+    if (status === "SUBSCRIBED") {
+      scheduleAppSync();
+    }
+  });
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (
+    event === "INITIAL_SESSION" ||
+    event === "SIGNED_IN" ||
+    event === "SIGNED_OUT"
+  ) {
+    setTimeout(() => {
+      connectAppSync(session);
+    }, 0);
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    scheduleAppSync();
+  }
+});
+
+window.addEventListener("focus", scheduleAppSync);
+window.addEventListener("online", scheduleAppSync);
+
+setInterval(() => {
+  if (!document.hidden) {
+    scheduleAppSync();
+  }
+}, 30000);
   
 </script>
 </body>
