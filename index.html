@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -27,51 +26,40 @@ label { display:block; margin-top:10px; font-weight:bold; }
 </head>
 <body>
 <main>
-<h1>Little Angels Daycare 💗</h1>
-<p>Que el amor sea tu guía</p>
+<h1>Little Angels Daycare ð</h1>
+<p>Que el amor sea tu guÃ­a</p>
 
 <section id="login" class="card">
 <h2>Acceso privado</h2>
-<form id="loginForm">
-<input id="email" type="email" placeholder="Correo electrónico" autocomplete="username" required>
-<input id="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
-<button id="loginButton" type="submit">Iniciar sesión</button>
+<form id="loginForm" onsubmit="return false">
+<input id="email" type="email" placeholder="Correo electrÃ³nico" autocomplete="username" required>
+<input id="password" type="password" placeholder="ContraseÃ±a" autocomplete="current-password" required>
+<button id="loginButton" type="submit" disabled>Iniciar sesiÃ³n</button>
 </form>
 </section>
+
 <section id="mfa" class="card hidden">
-<h2>🔐 Verificación de seguridad</h2>
-
+<h2>ð VerificaciÃ³n de seguridad</h2>
 <div id="mfaSetup" class="hidden">
-<p>Escanea este código QR con tu aplicación de autenticación.</p>
-<img id="mfaQr" alt="Código QR" style="width:100%;max-width:240px;display:block;margin:auto;">
-<p>También puedes configurar tu aplicación manualmente con esta clave:</p>
-<p id="mfaSecret" style="overflow-wrap:anywhere;"></p>
+<p>Primera configuraciÃ³n: abre ContraseÃ±as (Passwords) de Apple y agrega un cÃ³digo de verificaciÃ³n a tu cuenta del daycare usando esta clave.</p>
+<img id="mfaQr" alt="CÃ³digo QR" style="width:100%;max-width:240px;display:block;margin:auto;">
+<p>Clave de configuraciÃ³n (privada):</p>
+<p id="mfaSecret" style="overflow-wrap:anywhere;user-select:all;"></p>
+<button id="mfaCopy" type="button" class="secondary">Copiar clave de configuraciÃ³n</button>
+<p class="hint">Si ya guardaste una clave anterior sin verificar, reemplÃ¡zala por esta. No recargues la pÃ¡gina mientras configuras el cÃ³digo.</p>
 </div>
-
-<p>Introduce tu código de seguridad de 6 dígitos.</p>
-
-<form id="mfaForm">
-<input id="mfaCode" type="text"
-inputmode="numeric"
-autocomplete="one-time-code"
-maxlength="6"
-pattern="[0-9]{6}"
-placeholder="000000" required>
-
-<button id="mfaVerify" type="submit">
-Verificar acceso
-</button>
+<p>Introduce el cÃ³digo de 6 dÃ­gitos que aparece en ContraseÃ±as de Apple o tu autenticador.</p>
+<form id="mfaForm" onsubmit="return false">
+<input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+<button id="mfaVerify" type="submit">Verificar acceso</button>
 </form>
-
-<button id="mfaCancel" type="button" class="secondary">
-Cancelar
-</button>
+<button id="mfaCancel" type="button" class="secondary">Cancelar</button>
 </section>
 <section id="dashboard" class="hidden">
 <div class="card">
-<h2>Bienvenida 💗</h2>
+<h2>Bienvenida ð</h2>
 <p>Tu espacio de Little Angels Daycare.</p>
-<button id="logout">Cerrar sesión</button>
+<button id="logout">Cerrar sesiÃ³n</button>
 </div>
 <div class="card">
 <h2>Asistencia</h2>
@@ -85,22 +73,22 @@ Cancelar
 </div>
 <div class="card">
 <h2>Reportes diarios</h2>
-<p>Comidas, pañales y actividades.</p>
+<p>Comidas, paÃ±ales y actividades.</p>
 <button id="openReports">Abrir reportes diarios</button>
 </div>
   <div class="card">
-  <h2>Reportes para padres 💗</h2>
-  <p>Consulta el reporte individual de cada niño y envíalo por mensaje de texto.</p>
+  <h2>Reportes para padres ð</h2>
+  <p>Consulta el reporte individual de cada niÃ±o y envÃ­alo por mensaje de texto.</p>
   <button id="openParentReports">Abrir reportes para padres</button>
 </div>
 </section> 
 <section id="reports" class="hidden">
   <div class="card">
-    <h2>Reportes diarios 💗</h2>
-    <p>Registra las actividades reales de cada niño.</p>
+    <h2>Reportes diarios ð</h2>
+    <p>Registra las actividades reales de cada niÃ±o.</p>
 
     <form id="reportForm">
-      <label for="reportChild">Niño</label>
+      <label for="reportChild">NiÃ±o</label>
       <select id="reportChild" required></select>
 
       <label for="reportDate">Fecha</label>
@@ -112,31 +100,31 @@ Cancelar
       <label for="reportCategory">Tipo de registro</label>
       <select id="reportCategory" required>
         <option value="">Seleccionar</option>
-        <option value="alimentacion">Alimentación</option>
-        <option value="panales">Pañales</option>
-        <option value="bano">Uso del baño</option>
+        <option value="alimentacion">AlimentaciÃ³n</option>
+        <option value="panales">PaÃ±ales</option>
+        <option value="bano">Uso del baÃ±o</option>
         <option value="siesta">Siesta</option>
         <option value="actividades">Actividades</option>
-        <option value="estado_animo">Estado de ánimo</option>
+        <option value="estado_animo">Estado de Ã¡nimo</option>
         <option value="observaciones">Observaciones</option>
       </select>
       
 <div id="pottyOptions" hidden>
-  <label for="pottyType">Uso del baño</label>
+  <label for="pottyType">Uso del baÃ±o</label>
   <select id="pottyType">
     <option value="">Seleccionar</option>
-    <option value="Urinated">Pipí</option>
-    <option value="Normal bowel movement">Popó normal</option>
-    <option value="Soft stool">Popó blanda</option>
-    <option value="Hard stool">Popó dura</option>
+    <option value="Urinated">PipÃ­</option>
+    <option value="Normal bowel movement">PopÃ³ normal</option>
+    <option value="Soft stool">PopÃ³ blanda</option>
+    <option value="Hard stool">PopÃ³ dura</option>
     <option value="Diarrhea">Diarrea</option>
     <option value="Potty accident">Accidente</option>
-    <option value="Potty attempt - no result">Intentó sin éxito</option>
+    <option value="Potty attempt - no result">IntentÃ³ sin Ã©xito</option>
   </select>
 </div>
       <label for="reportDetails">Detalles</label>
       <textarea id="reportDetails" rows="3" required
-        placeholder="Describe lo que ocurrió"></textarea>
+        placeholder="Describe lo que ocurriÃ³"></textarea>
 
       <button id="reportSave" type="submit">
         Guardar reporte
@@ -150,9 +138,9 @@ Cancelar
     <label for="reportHistoryDate">Fecha</label>
     <input id="reportHistoryDate" type="date">
 
-    <label for="reportHistoryChild">Niño</label>
+    <label for="reportHistoryChild">NiÃ±o</label>
     <select id="reportHistoryChild">
-      <option value="">Todos los niños</option>
+      <option value="">Todos los niÃ±os</option>
     </select>
 
     <button id="loadReportHistory">
@@ -169,10 +157,10 @@ Cancelar
 
 <section id="parentReports" class="hidden">
   <div class="card">
-    <h2>Reportes para padres 💗</h2>
-    <p>Consulta el reporte individual de cada niño.</p>
+    <h2>Reportes para padres ð</h2>
+    <p>Consulta el reporte individual de cada niÃ±o.</p>
 
-    <label for="parentReportChild">Niño</label>
+    <label for="parentReportChild">NiÃ±o</label>
     <select id="parentReportChild"></select>
 
     <label for="parentReportDate">Fecha</label>
@@ -182,7 +170,7 @@ Cancelar
       Generar reporte
     </button>
 
-    <h3>Reporte diario 💗</h3>
+    <h3>Reporte diario ð</h3>
     <div id="parentReportResult"></div>
 
     <button id="copyParentReport" type="button">
@@ -203,7 +191,7 @@ Cancelar
 
 <section id="attendance" class="hidden">
 <div class="card">
-<h2>Asistencia de hoy 💗</h2>
+<h2>Asistencia de hoy ð</h2>
 <p id="attendanceDate"></p>
 <div id="childrenList"></div>
 <button id="refreshAttendance">Actualizar</button>
@@ -211,7 +199,7 @@ Cancelar
   <div class="card">
   <h2>Ausencias y cierres</h2>
 
-  <label for="absenceChild">Niño</label>
+  <label for="absenceChild">NiÃ±o</label>
   <select id="absenceChild"></select>
 
   <label for="absenceDate">Fecha</label>
@@ -221,7 +209,7 @@ Cancelar
   <textarea id="absenceNotes" rows="2"></textarea>
 
   <button id="markAbsent" type="button">
-    No asistió
+    No asistiÃ³
   </button>
 
   <button id="markClosed" type="button">
@@ -232,7 +220,7 @@ Cancelar
 <h2>Registro manual</h2>
 <p class="small">Utiliza las horas reales de asistencia.</p>
 <form id="manualForm">
-<label for="manualChild">Niño</label>
+<label for="manualChild">NiÃ±o</label>
 <select id="manualChild" required></select>
 <label for="manualDate">Fecha</label>
 <input id="manualDate" type="date" required>
@@ -254,8 +242,8 @@ Cancelar
 <h2>Historial de asistencia en PDF</h2>
 
 <p class="small">
-Descarga la asistencia de todos los niños
-durante el período seleccionado.
+Descarga la asistencia de todos los niÃ±os
+durante el perÃ­odo seleccionado.
 </p>
 
 <label for="attendancePdfStart">
@@ -269,7 +257,7 @@ Fecha final
 <input id="attendancePdfEnd" type="date">
 
 <button id="downloadAttendancePdf" type="button">
-📄 Descargar asistencia en PDF
+ð Descargar asistencia en PDF
 </button>
 </div>
 <button id="backDashboard" class="secondary">Volver al inicio</button>
@@ -278,12 +266,12 @@ Fecha final
 <section id="naps" class="hidden">
 <div id="napReminders"></div>
 <div class="card">
-<h2>Revisiones de siesta 💗</h2>
-<p class="hint">Registra únicamente revisiones realmente realizadas. Esta herramienta no sustituye la supervisión de seguridad.</p>
+<h2>Revisiones de siesta ð</h2>
+<p class="hint">Registra Ãºnicamente revisiones realmente realizadas. Esta herramienta no sustituye la supervisiÃ³n de seguridad.</p>
 <form id="napForm">
-<label for="napChild">Niño</label>
+<label for="napChild">NiÃ±o</label>
 <select id="napChild" required></select>
-<label for="napPosition">Posición observada</label>
+<label for="napPosition">PosiciÃ³n observada</label>
 <select id="napPosition" required>
 <option value="">Seleccionar</option>
 <option>Boca arriba</option>
@@ -291,30 +279,30 @@ Fecha final
 <option>Boca abajo</option>
 <option>Otra / no determinada</option>
 </select>
-<label for="napBreathing">Respiración observada</label>
+<label for="napBreathing">RespiraciÃ³n observada</label>
 <select id="napBreathing" required>
 <option value="">Seleccionar</option>
 <option>Normal</option>
-<option>Requiere atención</option>
+<option>Requiere atenciÃ³n</option>
 <option>No determinada</option>
 </select>
 <label for="napNotes">Observaciones (opcional)</label>
 <textarea id="napNotes" rows="2" maxlength="1000" placeholder="Solo observaciones reales"></textarea>
-<button id="napAuto" type="submit">Guardar revisión con hora actual</button>
+<button id="napAuto" type="submit">Guardar revisiÃ³n con hora actual</button>
 </form>
 </div>
 
 <div class="card">
-<h2>Registro manual de revisión</h2>
-<p class="small">Solo para revisiones reales que no anotaste en el momento. Se identificarán como manuales.</p>
+<h2>Registro manual de revisiÃ³n</h2>
+<p class="small">Solo para revisiones reales que no anotaste en el momento. Se identificarÃ¡n como manuales.</p>
 <form id="napManualForm">
-<label for="napManualChild">Niño</label>
+<label for="napManualChild">NiÃ±o</label>
 <select id="napManualChild" required></select>
 <label for="napManualDate">Fecha</label>
 <input id="napManualDate" type="date" required>
-<label for="napManualTime">Hora real de la revisión</label>
+<label for="napManualTime">Hora real de la revisiÃ³n</label>
 <input id="napManualTime" type="time" required>
-<label for="napManualPosition">Posición observada</label>
+<label for="napManualPosition">PosiciÃ³n observada</label>
 <select id="napManualPosition" required>
 <option value="">Seleccionar</option>
 <option>Boca arriba</option>
@@ -322,16 +310,16 @@ Fecha final
 <option>Boca abajo</option>
 <option>Otra / no determinada</option>
 </select>
-<label for="napManualBreathing">Respiración observada</label>
+<label for="napManualBreathing">RespiraciÃ³n observada</label>
 <select id="napManualBreathing" required>
 <option value="">Seleccionar</option>
 <option>Normal</option>
-<option>Requiere atención</option>
+<option>Requiere atenciÃ³n</option>
 <option>No determinada</option>
 </select>
 <label for="napManualNotes">Observaciones (opcional)</label>
 <textarea id="napManualNotes" rows="2" maxlength="1000"></textarea>
-<button id="napManualSave" type="submit">Guardar revisión manual</button>
+<button id="napManualSave" type="submit">Guardar revisiÃ³n manual</button>
 </form>
 </div>
 
@@ -339,9 +327,9 @@ Fecha final
 <h2>Historial de revisiones</h2>
 <label for="napHistoryDate">Fecha</label>
 <input id="napHistoryDate" type="date">
-<label for="napHistoryChild">Niño</label>
+<label for="napHistoryChild">NiÃ±o</label>
 <select id="napHistoryChild">
-<option value="">Todos los niños</option>
+<option value="">Todos los niÃ±os</option>
 </select>
 <button id="loadNapHistory">Consultar revisiones</button>
 <details id="napHistoryDetails">
@@ -353,7 +341,7 @@ Fecha final
 <h2>Historial de siestas en PDF</h2>
 
 <p class="small">
-Selecciona un niño o Todos los niños y el período que deseas descargar.
+Selecciona un niÃ±o o Todos los niÃ±os y el perÃ­odo que deseas descargar.
 </p>
 
 <label for="napPdfStart">Fecha inicial</label>
@@ -363,13 +351,13 @@ Selecciona un niño o Todos los niños y el período que deseas descargar.
 <input id="napPdfEnd" type="date">
 
 <button id="downloadNapPdf" type="button">
-📄 Descargar historial en PDF
+ð Descargar historial en PDF
 </button>
 </div>
 <button id="backFromNaps" class="secondary">Volver al inicio</button>
 </section>
 
-<p id="message" role="status"></p>
+<p id="message" role="status">Cargando aplicaciÃ³n segura...</p>
 </main>
 
 <script type="module">
@@ -384,18 +372,9 @@ const $=id=>document.getElementById(id);
 let childrenCache=[];
 const setMessage=text=>{$("message").textContent=text;};
 
-function showView(view) {
-  for (const id of [
-    "login",
-    "mfa",
-    "dashboard",
-    "attendance",
-    "naps",
-    "reports",
-    "parentReports"
-  ]) {
-    $(id).classList.toggle("hidden", id !== view);
-  }
+function showView(view){
+for(const id of ["login","mfa","dashboard","attendance","naps","reports","parentReports"])
+$(id).classList.toggle("hidden",id!==view);
 }
 
 function localDate(date=new Date()){
@@ -430,73 +409,113 @@ function safePast(iso){
 return Number.isFinite(Date.parse(iso))&&new Date(iso)<=new Date();
 }
 
-async function checkAccess(user){
-if(!user){showView("login");return;}
-const {data,error}=await supabase.from("daycare_members")
-.select("user_id").eq("user_id",user.id).maybeSingle();
-if(error||!data){
-await supabase.auth.signOut();
-showView("login");
-setMessage("Esta cuenta no tiene acceso autorizado.");
-return;
-}
-showView("dashboard");
-setMessage("");
+let mfaFactorId = null;
+let accessReady = false;
+
+function clearMfa() {
+  mfaFactorId = null;
+  $("mfaSetup").classList.add("hidden");
+  $("mfaQr").removeAttribute("src");
+  $("mfaSecret").textContent = "";
+  $("mfaCode").value = "";
 }
 
-  $("mfaForm").addEventListener("submit", async event => {
-  event.preventDefault();
+async function hasMfaSession() {
+  if (!accessReady) return false;
+  const {data,error} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return !error && data?.currentLevel === "aal2";
+}
 
-  const code = $("mfaCode").value.trim();
-
-  if (!/^[0-9]{6}$/.test(code) || !mfaFactorId) {
-    setMessage("Introduce un código válido de 6 dígitos.");
-    return;
-  }
-
-  $("mfaVerify").disabled = true;
-
+async function checkAccess(user) {
+  accessReady = false;
+  clearMfa();
+  if (!user) { showView("login"); setMessage(""); return; }
   try {
-    const { error } =
-      await supabase.auth.mfa.challengeAndVerify({
-        factorId: mfaFactorId,
-        code: code
-      });
+    const {data,error} = await supabase.from("daycare_members")
+      .select("user_id").eq("user_id",user.id).maybeSingle();
+    if (error || !data) {
+      await supabase.auth.signOut({scope:"local"});
+      throw new Error("Cuenta no autorizada o no se pudo comprobar el acceso.");
+    }
+    const {data:levels,error:levelError} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (levelError) throw levelError;
+    if (levels?.currentLevel === "aal2") {
+      accessReady = true;
+      $("password").value = "";
+      showView("dashboard");
+      setMessage("");
+      queueSecureSync();
+      return;
+    }
+    const {data:factors,error:factorError} = await supabase.auth.mfa.listFactors();
+    if (factorError) throw factorError;
+    const verified = factors.totp.find(f => f.status === "verified");
+    if (verified) {
+      mfaFactorId = verified.id;
+    } else {
+      // A previous incomplete enrollment cannot be used without its original secret.
+      // Only remove unverified TOTP factors; never remove a verified factor.
+      for (const f of factors.all) {
+        if (f.factor_type === "totp" && f.status === "unverified") {
+          const {error:removeError} = await supabase.auth.mfa.unenroll({factorId:f.id});
+          if (removeError) throw removeError;
+        }
+      }
+      const {data:enrollment,error:enrollError} = await supabase.auth.mfa.enroll({factorType:"totp"});
+      if (enrollError) throw enrollError;
+      mfaFactorId = enrollment.id;
+      $("mfaQr").src = enrollment.totp.qr_code;
+      $("mfaSecret").textContent = enrollment.totp.secret;
+      $("mfaSetup").classList.remove("hidden");
+    }
+    $("password").value = "";
+    showView("mfa");
+    setMessage("");
+  } catch(error) {
+    accessReady = false;
+    clearMfa();
+    showView("login");
+    setMessage("Error de seguridad: " + error.message);
+  }
+}
 
+$("mfaCopy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("mfaSecret").textContent);
+    setMessage("Clave copiada. PÃ©gala Ãºnicamente en tu autenticador.");
+  } catch { setMessage("Selecciona y copia la clave manualmente."); }
+};
+
+$("mfaForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const code = $("mfaCode").value.trim();
+  if (!/^[0-9]{6}$/.test(code) || !mfaFactorId) {
+    setMessage("Introduce un cÃ³digo vÃ¡lido de 6 dÃ­gitos."); return;
+  }
+  $("mfaVerify").disabled = true;
+  $("mfaCancel").disabled = true;
+  try {
+    const {error} = await supabase.auth.mfa.challengeAndVerify({factorId:mfaFactorId,code});
     if (error) throw error;
-
-    $("mfaCode").value = "";
-    $("mfaSecret").textContent = "";
-    $("mfaQr").removeAttribute("src");
-    $("mfaSetup").classList.add("hidden");
-
-    const { data, error: userError } =
-      await supabase.auth.getUser();
-
+    const {data,error:userError} = await supabase.auth.getUser();
     if (userError) throw userError;
-
     await checkAccess(data.user);
-
-  } catch (error) {
-    setMessage("No se pudo verificar. Intenta con un código nuevo.");
+  } catch(error) {
+    $("mfaCode").value = "";
+    setMessage("No se pudo verificar. Revisa el cÃ³digo y vuelve a intentar. " + (error.code || ""));
   } finally {
     $("mfaVerify").disabled = false;
+    $("mfaCancel").disabled = false;
   }
 });
 
 $("mfaCancel").onclick = async () => {
-  await supabase.auth.signOut({ scope: "local" });
-
-  mfaFactorId = null;
-  $("mfaCode").value = "";
-  $("mfaSecret").textContent = "";
-  $("mfaQr").removeAttribute("src");
-  $("mfaSetup").classList.add("hidden");
-
+  accessReady = false;
+  clearMfa();
+  await supabase.auth.signOut({scope:"local"});
   showView("login");
-  setMessage("Verificación cancelada.");
+  setMessage("VerificaciÃ³n cancelada.");
 };
-
 
 async function getChildren(){
 const {data,error}=await supabase.from("daycare_children")
@@ -510,7 +529,7 @@ select.replaceChildren();
 if(id==="napHistoryChild" || id==="reportHistoryChild"){
 const all=document.createElement("option");
 all.value="";
-all.textContent="Todos los niños";
+all.textContent="Todos los niÃ±os";
 select.appendChild(all);
 }
 for(const child of childrenCache){
@@ -596,7 +615,7 @@ entry_method:"automatic"
 }
 if(result.error)throw result.error;
 await loadAttendance();
-setMessage("Registro guardado en la nube. 💗");
+setMessage("Registro guardado en la nube. ð");
 }catch(error){
 button.disabled=false;
 setMessage(error.message);
@@ -679,7 +698,7 @@ try {
 $("historyDate").value=day;
 await loadHistory();
 await loadAttendance();
-setMessage("Registro manual guardado. 💗");
+setMessage("Registro manual guardado. ð");
 }catch(error){
 setMessage("No se pudo guardar: "+error.message);
 }finally{
@@ -720,7 +739,7 @@ async function loadHistory(){
       box.className = "child";
 
       const heading = document.createElement("h3");
-      heading.textContent = child?.name || "Niño registrado";
+      heading.textContent = child?.name || "NiÃ±o registrado";
 
       const details = document.createElement("p");
       details.className = "small";
@@ -747,12 +766,12 @@ async function loadHistory(){
       box.className = "child";
 
       const heading = document.createElement("h3");
-      heading.textContent = child?.name || "Niño registrado";
+      heading.textContent = child?.name || "NiÃ±o registrado";
 
       const details = document.createElement("p");
       details.textContent = absence.status === "closed"
-        ? "🏠 Daycare cerrado"
-        : "❌ No asistió";
+        ? "ð  Daycare cerrado"
+        : "â No asistiÃ³";
 
       details.style.color = "#b76e95";
 
@@ -790,7 +809,7 @@ labelOut.textContent="Salida correcta";
 inputOut.type="time";
 inputOut.value=timeForInput(record.check_out);
 save.type="submit";
-save.textContent="Guardar corrección";
+save.textContent="Guardar correcciÃ³n";
 cancel.type="button";
 cancel.className="secondary";
 cancel.textContent="Cancelar";
@@ -811,7 +830,7 @@ if(!safePast(checkIn)||(checkOut&&!safePast(checkOut))){
 setMessage("No se pueden registrar horarios futuros.");
 return;
 }
-if(!confirm("¿Guardar esta corrección?"))return;
+if(!confirm("Â¿Guardar esta correcciÃ³n?"))return;
 save.disabled=true;
 const {error}=await supabase.from("daycare_attendance")
 .update({check_in:checkIn,check_out:checkOut,entry_method:"manual"})
@@ -823,19 +842,19 @@ return;
 }
 await loadHistory();
 await loadAttendance();
-setMessage("Corrección guardada en la nube. 💗");
+setMessage("CorrecciÃ³n guardada en la nube. ð");
 };
 }
 
 async function saveNap({childId,position,breathing,notes,checkedAt,method,button}){
 button.disabled=true;
-setMessage("Guardando revisión...");
+setMessage("Guardando revisiÃ³n...");
 try{
 if(!childId||!position||!breathing||!safePast(checkedAt))
-throw Error("Revisa el niño, los datos y la hora real.");
+throw Error("Revisa el niÃ±o, los datos y la hora real.");
 
 const {data:{user},error:authError}=await supabase.auth.getUser();
-if(authError||!user)throw Error("Inicia sesión nuevamente.");
+if(authError||!user)throw Error("Inicia sesiÃ³n nuevamente.");
 
 const {error}=await supabase.from("daycare_nap_checks").insert({
 child_id:childId,
@@ -851,7 +870,7 @@ if(error)throw error;
 if(method === "automatic"){
   await startNapReminder(childId, checkedAt);
 }else if(method === "manual"){
-  if(confirm("¿El niño continúa durmiendo?")){
+  if(confirm("Â¿El niÃ±o continÃºa durmiendo?")){
     await startNapReminder(childId, checkedAt);
   }else{
     const { error } = await supabase
@@ -860,7 +879,7 @@ if(method === "automatic"){
       .eq("child_id", childId);
 
     if(error){
-      alert("La revisión se guardó, pero no se pudo desactivar la alarma.");
+      alert("La revisiÃ³n se guardÃ³, pero no se pudo desactivar la alarma.");
     }else{
       napReminders.delete(String(childId));
       renderNapReminders();
@@ -870,7 +889,7 @@ if(method === "automatic"){
 }
 
 await loadNapHistory();
-setMessage("Revisión real guardada en la nube. 💗");
+setMessage("RevisiÃ³n real guardada en la nube. ð");
 return true;
 }catch(error){
 setMessage("No se pudo guardar: "+error.message);
@@ -905,7 +924,7 @@ const time=$("napManualTime").value;
 if(!day||!time)return;
 const checkedAt=toISO(day,time);
 if(!safePast(checkedAt)){
-setMessage("La revisión manual debe tener una hora real que ya haya ocurrido.");
+setMessage("La revisiÃ³n manual debe tener una hora real que ya haya ocurrido.");
 return;
 }
 const ok=await saveNap({
@@ -951,9 +970,9 @@ const box=document.createElement("div");
 const heading=document.createElement("h3");
 const details=document.createElement("p");
 box.className="child";
-heading.textContent=`${child?.name||"Niño registrado"} — ${formatTime(record.checked_at)}`;
+heading.textContent=`${child?.name||"NiÃ±o registrado"} â ${formatTime(record.checked_at)}`;
 details.className="small";
-details.textContent=`${record.entry_method==="manual"?"Manual":"Automático"} | Posición: ${record.position||"Sin dato"} | Respiración: ${record.breathing||"Sin dato"}${record.notes?" | Observaciones: "+record.notes:""}`;
+details.textContent=`${record.entry_method==="manual"?"Manual":"AutomÃ¡tico"} | PosiciÃ³n: ${record.position||"Sin dato"} | RespiraciÃ³n: ${record.breathing||"Sin dato"}${record.notes?" | Observaciones: "+record.notes:""}`;
 box.append(heading,details);
 list.appendChild(box);
 }
@@ -976,7 +995,7 @@ if(error)throw error;
 await checkAccess(data.user);
 }catch(error){
 showView("login");
-setMessage("No se pudo iniciar sesión. Revisa tus datos.");
+setMessage("No se pudo iniciar sesiÃ³n. Revisa tus datos.");
 }finally{
 $("loginButton").disabled=false;
 }
@@ -1001,7 +1020,7 @@ await getChildren();
 await syncNapReminders(); 
 await loadNapHistory();
 }catch(error){
-setMessage("No se pudieron cargar los niños: "+error.message);
+setMessage("No se pudieron cargar los niÃ±os: "+error.message);
 }
 };
 
@@ -1020,7 +1039,7 @@ $("openReports").onclick=async()=>{
   try{
     await getChildren();
   }catch(error){
-    setMessage("No se pudieron cargar los niños: "+error.message);
+    setMessage("No se pudieron cargar los niÃ±os: "+error.message);
   }
 };
 
@@ -1053,7 +1072,7 @@ $("reportForm").addEventListener("submit",async event=>{
       await supabase.auth.getUser();
 
     if(authError||!user){
-      throw Error("Inicia sesión nuevamente.");
+      throw Error("Inicia sesiÃ³n nuevamente.");
     }
 
     const {error}=await supabase
@@ -1074,7 +1093,7 @@ $("reportForm").addEventListener("submit",async event=>{
     $("reportHistoryDate").value=day;
     await loadReportHistory();
     
-    setMessage("Reporte guardado en la nube. 💗");
+    setMessage("Reporte guardado en la nube. ð");
 
   }catch(error){
     setMessage("No se pudo guardar: "+error.message);
@@ -1119,13 +1138,13 @@ async function loadReportHistory(){
     }
 
     const categories={
-      alimentacion:"🍎 Alimentación",
-      panales:"🍼 Pañales",
-      bano:"🚽 Uso del baño",
-      siesta:"🌙 Siesta",
-      actividades:"🎨 Actividades",
-      estado_animo:"💗 Estado de ánimo",
-      observaciones:"📝 Observaciones"
+      alimentacion:"ð AlimentaciÃ³n",
+      panales:"ð¼ PaÃ±ales",
+      bano:"ð½ Uso del baÃ±o",
+      siesta:"ð Siesta",
+      actividades:"ð¨ Actividades",
+      estado_animo:"ð Estado de Ã¡nimo",
+      observaciones:"ð Observaciones"
     };
 
     for(const record of data){
@@ -1138,7 +1157,7 @@ async function loadReportHistory(){
 
       const heading=document.createElement("h3");
       heading.textContent=
-        `${child?.name||"Niño registrado"} — ${formatTime(record.activity_time)}`;
+        `${child?.name||"NiÃ±o registrado"} â ${formatTime(record.activity_time)}`;
 
       const category=document.createElement("p");
       category.textContent=
@@ -1174,13 +1193,13 @@ setMessage("");
 };
 
 $("logout").onclick=async()=>{
-await supabase.auth.signOut();
+accessReady=false;
+await supabase.auth.signOut({scope:"local"});
 showView("login");
-setMessage("Sesión cerrada.");
+setMessage("SesiÃ³n cerrada.");
 };
 
-const {data:{session}}=await supabase.auth.getSession();
-await checkAccess(session?.user);
+
 
 async function generateParentReport() {
   const childId = $("parentReportChild").value;
@@ -1188,7 +1207,7 @@ async function generateParentReport() {
   const output = $("parentReportResult");
 
   if (!childId || !day) {
-    output.textContent = "Selecciona un niño y una fecha.";
+    output.textContent = "Selecciona un niÃ±o y una fecha.";
     return;
   }
 
@@ -1237,39 +1256,39 @@ const checkOutText = attendance
     if (error) throw error;
 
     const labels = {
-  alimentacion: "🍎 Alimentación / Meals",
-  panales: "🍼 Pañales / Diapers",
-  bano: "🚽 Uso del baño / Potty",
-  siesta: "🌙 Siesta / Nap",
-  actividades: "🎨 Actividades / Activities",
-  estado_animo: "💗 Estado de ánimo / Mood",
-  observaciones: "📝 Observaciones / Notes"
+  alimentacion: "ð AlimentaciÃ³n / Meals",
+  panales: "ð¼ PaÃ±ales / Diapers",
+  bano: "ð½ Uso del baÃ±o / Potty",
+  siesta: "ð Siesta / Nap",
+  actividades: "ð¨ Actividades / Activities",
+  estado_animo: "ð Estado de Ã¡nimo / Mood",
+  observaciones: "ð Observaciones / Notes"
 };
 
     const lines = [
-  "💗 LITTLE ANGELS DAYCARE",
-  "Que el amor sea tu guía",
+  "ð LITTLE ANGELS DAYCARE",
+  "Que el amor sea tu guÃ­a",
   "Let love be your guide",
   "",
   "Reporte diario / Daily Report",
   "",
 
-    "Niño / Child: " + (child?.name || "Niño / Child"),
+    "NiÃ±o / Child: " + (child?.name || "NiÃ±o / Child"),
 "Fecha / Date: " + day,
 "",
-"🕒 Asistencia / Attendance",
+"ð Asistencia / Attendance",
 "Entrada / Check-in: " + checkInText,
 "Salida / Check-out: " + checkOutText,
 ""
 ];  
 const bilingualDetails = {
-  "Urinated": "Pipí / Urinated",
-  "Normal bowel movement": "Popó normal / Normal bowel movement",
-  "Soft stool": "Popó blanda / Soft stool",
-  "Hard stool": "Popó dura / Hard stool",
+  "Urinated": "PipÃ­ / Urinated",
+  "Normal bowel movement": "PopÃ³ normal / Normal bowel movement",
+  "Soft stool": "PopÃ³ blanda / Soft stool",
+  "Hard stool": "PopÃ³ dura / Hard stool",
   "Diarrhea": "Diarrea / Diarrhea",
   "Potty accident": "Accidente / Potty accident",
-  "Potty attempt - no result": "Intentó sin éxito / Potty attempt - no result"
+  "Potty attempt - no result": "IntentÃ³ sin Ã©xito / Potty attempt - no result"
 };
     const records = (data || []).filter(
       record => record.category !== "actividades"
@@ -1284,7 +1303,7 @@ const bilingualDetails = {
 
         lines.push(category);
         const detail = String(record.details ?? "").trim();
-lines.push(time + " — " + (bilingualDetails[detail] || detail));
+lines.push(time + " â " + (bilingualDetails[detail] || detail));
         lines.push("");
       }
     }
@@ -1323,6 +1342,11 @@ $("backFromParentReports").onclick = () => {
 };
 const napReminders = new Map();
 async function syncNapReminders() {
+  if (!(await hasMfaSession())) {
+    napReminders.clear();
+    renderNapReminders();
+    return;
+  }
   const { data, error } = await supabase
     .from("daycare_nap_reminders")
     .select("child_id, checked_at, active")
@@ -1341,7 +1365,7 @@ async function syncNapReminders() {
     );
 
     napReminders.set(String(row.child_id), {
-      name: child ? child.name : "Niño",
+      name: child ? child.name : "NiÃ±o",
       due: new Date(row.checked_at).getTime() + 900000
     });
   }
@@ -1388,7 +1412,7 @@ $("napForm").before(panel);
   }
 
   panel.replaceChildren();
-  panel.hidden = napReminders.size === 0 || document.hidden;
+  panel.hidden = !accessReady || napReminders.size === 0 || document.hidden;
 
   if (panel.hidden) return;
 
@@ -1403,16 +1427,16 @@ $("napForm").before(panel);
     const title = document.createElement("strong");
 
     title.textContent = remaining <= 0
-      ? "💗 Revisar a " + reminder.name
-      : "😴 " + reminder.name;
+      ? "ð Revisar a " + reminder.name
+      : "ð´ " + reminder.name;
 
     box.appendChild(title);
 
     const time = document.createElement("p");
 
     time.textContent = remaining <= 0
-      ? "¡Revisión pendiente!"
-      : "Próxima revisión en " +
+      ? "Â¡RevisiÃ³n pendiente!"
+      : "PrÃ³xima revisiÃ³n en " +
         Math.ceil(remaining / 60000) + " min";
 
     box.appendChild(time);
@@ -1420,7 +1444,7 @@ $("napForm").before(panel);
     if (remaining <= 0) {
       const review = document.createElement("button");
 
-      review.textContent = "Realizar revisión";
+      review.textContent = "Realizar revisiÃ³n";
       review.onclick = () => {
         showView("naps");
         $("napChild").value = id;
@@ -1434,22 +1458,12 @@ $("napForm").before(panel);
 
     const stop = document.createElement("button");
 
-    stop.textContent = "Ya despertó";
+    stop.textContent = "Ya despertÃ³";
     stop.className = "secondary";
 
     stop.onclick = async () => {
+  if (!(await hasMfaSession())) return;
   const { error } = await supabase
-    const { data: securityLevel, error: securityError } =
-  await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-
-if (
-  securityError ||
-  securityLevel?.currentLevel !== "aal2"
-) {
-  napReminders.clear();
-  renderNapReminders();
-  return;
-}
     .from("daycare_nap_reminders")
     .update({ active: false })
     .eq("child_id", id);
@@ -1472,35 +1486,23 @@ if (
 setInterval(renderNapReminders, 1000);
 let napSyncChannel = null;
 
-supabase.auth.onAuthStateChange((event, session) => {
-  setTimeout(async () => {
-    if (napSyncChannel) {
-      await supabase.removeChannel(napSyncChannel);
-      napSyncChannel = null;
-    }
-
-    if (!session) {
-      napReminders.clear();
-      renderNapReminders();
-      return;
-    }
-
-    napSyncChannel = supabase
-      .channel("nap-reminders-sync")
-      .on("postgres_changes", {
-        event: "*",
-        schema: "public",
-        table: "daycare_nap_reminders"
-      }, () => {
-        syncNapReminders();
-      })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          syncNapReminders();
-        }
-      });
-  }, 0);
-});
+async function connectNapSync(session) {
+  if (napSyncChannel) {
+    await supabase.removeChannel(napSyncChannel);
+    napSyncChannel = null;
+  }
+  if (!session || !accessReady) {
+    napReminders.clear();
+    renderNapReminders();
+    return;
+  }
+  napSyncChannel = supabase.channel("nap-reminders-sync")
+    .on("postgres_changes", {event:"*",schema:"public",table:"daycare_nap_reminders"}, () => {
+      syncNapReminders().catch(console.error);
+    }).subscribe(status => {
+      if (status === "SUBSCRIBED") syncNapReminders().catch(console.error);
+    });
+}
 
 document.addEventListener("visibilitychange", async () => {
   if (!document.hidden) {
@@ -1527,7 +1529,7 @@ $("logout").addEventListener("click", () => {
   
 
   if (!startDay || !endDay || startDay > endDay) {
-    alert("Selecciona un período válido.");
+    alert("Selecciona un perÃ­odo vÃ¡lido.");
     return;
   }
 
@@ -1546,7 +1548,7 @@ const child = childId
     )
   : { name: "All Children" };
 
-if (!child) throw Error("Niño no encontrado.");
+if (!child) throw Error("NiÃ±o no encontrado.");
     const [start] = dateRange(startDay);
     const [, end] = dateRange(endDay);
 
@@ -1579,7 +1581,7 @@ const {data, error} = await query
     }
 
     if (!records.length) {
-      alert("No hay revisiones en este período.");
+      alert("No hay revisiones en este perÃ­odo.");
       return;
     }
 
@@ -1607,7 +1609,7 @@ const positions = {
 
 const breathing = {
   "Normal": "Normal",
-  "Requiere atención": "Needs attention",
+  "Requiere atenciÃ³n": "Needs attention",
   "No determinada": "Undetermined"
 };
 
@@ -1706,7 +1708,7 @@ for (let i = 1; i <= pages; i++) {
 
 
     doc.save(
-      "Siestas_" + child.name.replace(/[^a-zA-Z0-9À-ÿ_-]/g, "_") +
+      "Siestas_" + child.name.replace(/[^a-zA-Z0-9Ã-Ã¿_-]/g, "_") +
       "_" + startDay + "_" + endDay + ".pdf"
     );
 
@@ -1727,7 +1729,7 @@ async function saveAbsence(status) {
   const notes = $("absenceNotes").value.trim();
 
   if (!childId || !day) {
-    alert("Selecciona un niño y una fecha.");
+    alert("Selecciona un niÃ±o y una fecha.");
     return;
   }
 
@@ -1737,10 +1739,10 @@ async function saveAbsence(status) {
   }
 
   const label = status === "absent"
-    ? "No asistió"
+    ? "No asistiÃ³"
     : "Daycare cerrado";
 
-  if (!confirm("¿Registrar " + label + "?")) return;
+  if (!confirm("Â¿Registrar " + label + "?")) return;
 
   $("markAbsent").disabled = true;
   $("markClosed").disabled = true;
@@ -1749,14 +1751,14 @@ async function saveAbsence(status) {
     const records = await getRecords(day);
 
     if (records.some(r => String(r.child_id) === childId)) {
-      throw new Error("El niño ya tiene asistencia registrada en esta fecha.");
+      throw new Error("El niÃ±o ya tiene asistencia registrada en esta fecha.");
     }
 
     const {data:{user}, error:authError} =
       await supabase.auth.getUser();
 
     if (authError || !user) {
-      throw new Error("Inicia sesión nuevamente.");
+      throw new Error("Inicia sesiÃ³n nuevamente.");
     }
 
     const {error} = await supabase
@@ -1771,7 +1773,7 @@ async function saveAbsence(status) {
 
     if (error) {
       if (error.code === "23505") {
-        throw new Error("Ya existe una ausencia o cierre para este niño y fecha.");
+        throw new Error("Ya existe una ausencia o cierre para este niÃ±o y fecha.");
       }
       throw error;
     }
@@ -1811,7 +1813,7 @@ $("reportForm").addEventListener("reset", () => {
   const endDay = $("attendancePdfEnd").value;
 
   if (!startDay || !endDay || startDay > endDay) {
-    alert("Selecciona un período válido.");
+    alert("Selecciona un perÃ­odo vÃ¡lido.");
     return;
   }
 
@@ -1925,7 +1927,7 @@ $("reportForm").addEventListener("reset", () => {
     );
 
     if (!rows.length) {
-      alert("No hay registros en este período.");
+      alert("No hay registros en este perÃ­odo.");
       return;
     }
 
@@ -2072,19 +2074,7 @@ async function refreshSyncedData() {
 
   const { data } = await supabase.auth.getSession();
 
- if (
-  !data.session ||
-  isViewOpen("login") ||
-  isViewOpen("mfa")
-) return;
-
-const { data: securityLevel, error: securityError } =
-  await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-
-if (
-  securityError ||
-  securityLevel?.currentLevel !== "aal2"
-) return; 
+  if (!data.session || isViewOpen("login") || isViewOpen("mfa") || !(await hasMfaSession())) return;
 
   try {
     if (isViewOpen("attendance")) {
@@ -2115,7 +2105,7 @@ if (
     }
 
   } catch (error) {
-    console.error("Error de sincronización:", error);
+    console.error("Error de sincronizaciÃ³n:", error);
   }
 }
 
@@ -2133,7 +2123,7 @@ async function connectAppSync(session) {
     appSyncChannel = null;
   }
 
-  if (!session) return;
+  if (!session || !accessReady) return;
 
   appSyncChannel = supabase
     .channel("daycare-app-sync");
@@ -2166,15 +2156,26 @@ async function connectAppSync(session) {
   });
 }
 
+// Reconnect only after MFA and membership verification; keep auth callbacks non-blocking.
+let syncQueue = Promise.resolve();
+function queueSecureSync() {
+  syncQueue = syncQueue.catch(console.error).then(async () => {
+    const {data} = await supabase.auth.getSession();
+    const session = (await hasMfaSession()) ? data.session : null;
+    await connectNapSync(session);
+    await connectAppSync(session);
+  }).catch(console.error);
+}
+
 supabase.auth.onAuthStateChange((event, session) => {
-  if (
-    event === "INITIAL_SESSION" ||
-    event === "SIGNED_IN" ||
-    event === "SIGNED_OUT"
-  ) {
-    setTimeout(() => {
-      connectAppSync(session);
-    }, 0);
+  if (event === "SIGNED_OUT") {
+    accessReady = false;
+    clearMfa();
+    childrenCache = [];
+    napReminders.clear();
+    renderNapReminders();
+    showView("login");
+    setTimeout(queueSecureSync,0);
   }
 });
 
@@ -2193,6 +2194,17 @@ setInterval(() => {
   }
 }, 30000);
   
+// Initialize only after every form, handler and synchronization variable exists.
+try {
+  const {data,error} = await supabase.auth.getSession();
+  if (error) throw error;
+  await checkAccess(data.session?.user);
+} catch(error) {
+  showView("login");
+  setMessage("No se pudo iniciar la aplicaciÃ³n: " + error.message);
+} finally {
+  $("loginButton").disabled = false;
+}
 </script>
 </body>
 </html>
