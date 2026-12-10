@@ -1106,6 +1106,34 @@ async function generateParentReport() {
   try {
     const child = childrenCache.find(c => c.id === childId);
     const [start, end] = dateRange(day);
+    const { data: attendanceData, error: attendanceError } =
+  await supabase
+    .from("daycare_attendance")
+    .select("check_in,check_out")
+    .eq("child_id", childId)
+    .gte("check_in", start)
+    .lt("check_in", end)
+    .order("check_in", { ascending: true });
+
+if (attendanceError) throw attendanceError;
+
+const attendance = attendanceData?.[0];
+
+const attendanceTime = value =>
+  value
+    ? new Date(value).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      })
+    : "Pendiente / Pending";
+
+const checkInText = attendance
+  ? attendanceTime(attendance.check_in)
+  : "Sin registrar / Not recorded";
+
+const checkOutText = attendance
+  ? attendanceTime(attendance.check_out)
+  : "Sin registrar / Not recorded";
 
     const { data, error } = await supabase
       .from("daycare_daily_reports")
@@ -1134,10 +1162,15 @@ async function generateParentReport() {
   "",
   "Reporte diario / Daily Report",
   "",
-  "Niño / Child: " + (child?.name || "Niño / Child"),
-  "Fecha / Date: " + day,
-  ""
-];
+
+    "Niño / Child: " + (child?.name || "Niño / Child"),
+"Fecha / Date: " + day,
+"",
+"🕒 Asistencia / Attendance",
+"Entrada / Check-in: " + checkInText,
+"Salida / Check-out: " + checkOutText,
+""
+];  
 const bilingualDetails = {
   "Urinated": "Pipí / Urinated",
   "Normal bowel movement": "Popó normal / Normal bowel movement",
