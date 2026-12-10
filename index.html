@@ -38,7 +38,35 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <button id="loginButton" type="submit">Iniciar sesión</button>
 </form>
 </section>
+<section id="mfa" class="card hidden">
+<h2>🔐 Verificación de seguridad</h2>
 
+<div id="mfaSetup" class="hidden">
+<p>Escanea este código QR con tu aplicación de autenticación.</p>
+<img id="mfaQr" alt="Código QR" style="width:100%;max-width:240px;display:block;margin:auto;">
+<p>También puedes configurar tu aplicación manualmente con esta clave:</p>
+<p id="mfaSecret" style="overflow-wrap:anywhere;"></p>
+</div>
+
+<p>Introduce tu código de seguridad de 6 dígitos.</p>
+
+<form id="mfaForm">
+<input id="mfaCode" type="text"
+inputmode="numeric"
+autocomplete="one-time-code"
+maxlength="6"
+pattern="[0-9]{6}"
+placeholder="000000" required>
+
+<button id="mfaVerify" type="submit">
+Verificar acceso
+</button>
+</form>
+
+<button id="mfaCancel" type="button" class="secondary">
+Cancelar
+</button>
+</section>
 <section id="dashboard" class="hidden">
 <div class="card">
 <h2>Bienvenida 💗</h2>
@@ -356,9 +384,18 @@ const $=id=>document.getElementById(id);
 let childrenCache=[];
 const setMessage=text=>{$("message").textContent=text;};
 
-function showView(view){
-for(const id of ["login","dashboard","attendance","naps","reports","parentReports"])
-$(id).classList.toggle("hidden",id!==view);
+function showView(view) {
+  for (const id of [
+    "login",
+    "mfa",
+    "dashboard",
+    "attendance",
+    "naps",
+    "reports",
+    "parentReports"
+  ]) {
+    $(id).classList.toggle("hidden", id !== view);
+  }
 }
 
 function localDate(date=new Date()){
@@ -406,6 +443,60 @@ return;
 showView("dashboard");
 setMessage("");
 }
+
+  $("mfaForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const code = $("mfaCode").value.trim();
+
+  if (!/^[0-9]{6}$/.test(code) || !mfaFactorId) {
+    setMessage("Introduce un código válido de 6 dígitos.");
+    return;
+  }
+
+  $("mfaVerify").disabled = true;
+
+  try {
+    const { error } =
+      await supabase.auth.mfa.challengeAndVerify({
+        factorId: mfaFactorId,
+        code: code
+      });
+
+    if (error) throw error;
+
+    $("mfaCode").value = "";
+    $("mfaSecret").textContent = "";
+    $("mfaQr").removeAttribute("src");
+    $("mfaSetup").classList.add("hidden");
+
+    const { data, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError) throw userError;
+
+    await checkAccess(data.user);
+
+  } catch (error) {
+    setMessage("No se pudo verificar. Intenta con un código nuevo.");
+  } finally {
+    $("mfaVerify").disabled = false;
+  }
+});
+
+$("mfaCancel").onclick = async () => {
+  await supabase.auth.signOut({ scope: "local" });
+
+  mfaFactorId = null;
+  $("mfaCode").value = "";
+  $("mfaSecret").textContent = "";
+  $("mfaQr").removeAttribute("src");
+  $("mfaSetup").classList.add("hidden");
+
+  showView("login");
+  setMessage("Verificación cancelada.");
+};
+
 
 async function getChildren(){
 const {data,error}=await supabase.from("daycare_children")
@@ -1348,6 +1439,17 @@ $("napForm").before(panel);
 
     stop.onclick = async () => {
   const { error } = await supabase
+    const { data: securityLevel, error: securityError } =
+  await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+if (
+  securityError ||
+  securityLevel?.currentLevel !== "aal2"
+) {
+  napReminders.clear();
+  renderNapReminders();
+  return;
+}
     .from("daycare_nap_reminders")
     .update({ active: false })
     .eq("child_id", id);
@@ -1970,7 +2072,19 @@ async function refreshSyncedData() {
 
   const { data } = await supabase.auth.getSession();
 
-  if (!data.session || isViewOpen("login")) return;
+ if (
+  !data.session ||
+  isViewOpen("login") ||
+  isViewOpen("mfa")
+) return;
+
+const { data: securityLevel, error: securityError } =
+  await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+if (
+  securityError ||
+  securityLevel?.currentLevel !== "aal2"
+) return; 
 
   try {
     if (isViewOpen("attendance")) {
