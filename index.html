@@ -1256,6 +1256,32 @@ const checkOutText = attendance
 
     if (error) throw error;
 
+    // Parent report: first and last recorded nap checks for the selected day.
+    const {data: firstNap, error: firstNapError} = await supabase
+      .from("daycare_nap_checks").select("checked_at")
+      .eq("child_id", childId).gte("checked_at", start).lt("checked_at", end)
+      .order("checked_at", {ascending:true}).limit(1).maybeSingle();
+    if (firstNapError) throw firstNapError;
+    const {data: lastNap, error: lastNapError} = await supabase
+      .from("daycare_nap_checks").select("checked_at")
+      .eq("child_id", childId).gte("checked_at", start).lt("checked_at", end)
+      .order("checked_at", {ascending:false}).limit(1).maybeSingle();
+    if (lastNapError) throw lastNapError;
+    const napLines = ["\u{1f319} Siesta / Nap"];
+    if (!firstNap) {
+      napLines.push("Sin revisiones registradas / No checks recorded");
+    } else {
+      napLines.push("Durmi\u00f3 (primera revisi\u00f3n) / Fell asleep (first check): " + attendanceTime(firstNap.checked_at));
+      if (lastNap && lastNap.checked_at !== firstNap.checked_at) {
+        const minutes = Math.max(0, Math.round((Date.parse(lastNap.checked_at) - Date.parse(firstNap.checked_at)) / 60000));
+        napLines.push("Despert\u00f3 (estimado, \u00faltima revisi\u00f3n) / Woke up (estimated, last check): " + attendanceTime(lastNap.checked_at));
+        napLines.push("Duraci\u00f3n estimada / Estimated duration: " + Math.floor(minutes / 60) + " h " + (minutes % 60) + " min");
+      } else {
+        napLines.push("Despert\u00f3 / Woke up: Pendiente / Pending (solo una revisi\u00f3n / only one check)");
+      }
+    }
+    napLines.push("");
+
     const labels = {
   alimentacion: "\u{1f34e} Alimentaci\u00f3n / Meals",
   panales: "\u{1f37c} Pa\u00f1ales / Diapers",
@@ -1280,7 +1306,8 @@ const checkOutText = attendance
 "\u{1f552} Asistencia / Attendance",
 "Entrada / Check-in: " + checkInText,
 "Salida / Check-out: " + checkOutText,
-""
+"",
+...napLines
 ];  
 const bilingualDetails = {
   "Urinated": "Pip\u00ed / Urinated",
@@ -2209,4 +2236,6 @@ try {
 </script>
 </body>
 </html>
+
+
 
