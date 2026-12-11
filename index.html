@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="https://lilycrownc-svg.github.io/little-angels-daycare/29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
-<!-- RELEASE 2.9 - QUICK DASHBOARD -->
+<!-- RELEASE 3.1.1 - EASY MODE AND FAMILY LANGUAGES -->
 <style>
 * { box-sizing: border-box; }
 body { font-family: Arial, sans-serif; background:#fff7f9; color:#493a44; margin:0; padding:20px; }
@@ -33,6 +33,8 @@ label { display:block; margin-top:10px; font-weight:bold; }
 .capGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.capTile{background:#fceef4;border-radius:15px;padding:13px;overflow-wrap:anywhere}.capTile strong{display:block;color:#995275;font-size:23px;margin-top:5px}.capSpot{text-align:center;border:1px solid #f0cbdc;background:#fff5f8;border-radius:18px;padding:14px 8px}.capSpot strong{display:block;font-size:30px;color:#995275;margin:5px 0}.capSpot small{display:block;line-height:1.4}.capFuture{border:1px solid #f1d6bf;background:#fffaf4;border-radius:15px;padding:14px;margin:15px 0}.capFuture h3{margin:0 0 10px;color:#995275}.capFuture p{margin:8px 0;line-height:1.45}.capMuted{font-size:13px;color:#766771;line-height:1.5}.capSettings summary{font-weight:bold;color:#995275;cursor:pointer;padding:8px 0}.capTitle{color:#995275;font-size:18px;margin:20px 0 8px}
 .licTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.licTiles button{min-height:76px;background:#f9e5ef;color:#75435c}.licDoc{border:1px solid #efdae5;border-radius:14px;padding:14px;margin:12px 0;background:#fff}.licDoc label{display:block;font-size:14px;margin-top:8px}.licBar{background:#f3e1eb;border-radius:20px;height:10px;overflow:hidden}.licBar div{background:#b96b91;height:100%}.licDoc a{color:#995275}.licDoc h3{margin:0 0 8px}.licSummary{background:#fff7f9;border-radius:14px;padding:14px;margin:12px 0} 
 .homeSummary h2,.homeCard h2{color:#995275;margin:0 0 12px}.homeCard{padding:16px}.homeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.homeGrid.homeAdmin{grid-template-columns:repeat(2,minmax(0,1fr))}.homeTile{margin:0;min-height:86px;background:#fff3f8;color:#493a44;border:1px solid #f0dbe6;border-radius:15px;padding:9px 4px;font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.homeTile span{display:block;font-size:27px;margin-bottom:6px}.homeAdmin .homeTile{background:#f6e3ed;min-height:72px}.homeRefresh{background:transparent;color:#995275;font-size:13px;padding:6px;margin:0}.homeCard summary{cursor:pointer;font-weight:bold;color:#995275}.homeSummary .stat{padding:10px 4px}@media(min-width:650px){.homeGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.easyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.easyGrid button{margin:0;min-height:48px;background:#f6e3ed;color:#75435c;overflow-wrap:anywhere}.easyGrid button[aria-pressed=true]{background:#995275;color:white}.easyDetails{margin:12px 0;padding:12px;border-radius:12px;background:#fff7f9}.easyDetails summary{cursor:pointer;color:#995275;font-weight:bold;padding:8px 0}.easySleep{background:#fff7f9;border-radius:14px;padding:12px;margin:10px 0}.easySleep p{margin:8px 0}.easyGrid input{min-width:0}input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%}.easyGrid button:focus-visible{outline:3px solid #493a44}
 </style>
 </head>
 <body>
@@ -70,7 +72,7 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <div class="card homeSummary"><h2>Tu día de hoy 💗</h2><div class="stats"><div class="stat"><strong id="statPresent">--</strong>Presentes</div><div class="stat"><strong id="statSleep">--</strong>Durmiendo</div><div class="stat"><strong id="statDue">--</strong>Por revisar</div></div><p class="hint" id="statsStatus" role="status">Consultando datos...</p><button id="refreshStats" class="homeRefresh" type="button">↻ Actualizar resumen</button></div>
 <div class="card homeCard"><h2>Registro rápido</h2><p class="hint">Elige lo que deseas registrar.</p><div class="homeGrid"><button type="button" id="openAttendance" class="homeTile"><span aria-hidden="true">🚪</span>Asistencia</button><button type="button" id="openNaps" class="homeTile"><span aria-hidden="true">🌙</span>Siestas</button><button type="button" id="openGroup" class="homeTile"><span aria-hidden="true">👥</span>Registro grupal</button><button type="button" id="quickMeals" class="homeTile"><span aria-hidden="true">🍎</span>Comidas</button><button type="button" id="quickMilk" class="homeTile"><span aria-hidden="true">🍼</span>Leche</button><button type="button" id="quickDiapers" class="homeTile"><span aria-hidden="true">👶</span>Pañales</button><button type="button" id="quickPotty" class="homeTile"><span aria-hidden="true">🚽</span>Baño</button><button type="button" id="quickActivities" class="homeTile"><span aria-hidden="true">🎨</span>Actividades</button><button type="button" id="quickNotes" class="homeTile"><span aria-hidden="true">📝</span>Observaciones</button><button type="button" id="openHealth" class="homeTile"><span aria-hidden="true">❤️</span>Salud</button><button type="button" id="openReports" class="homeTile"><span aria-hidden="true">📋</span>Historial diario</button><button type="button" id="openParentReports" class="homeTile"><span aria-hidden="true">💌</span>Reportes a padres</button></div></div>
 <div class="card homeCard"><h2>Administración</h2><div class="homeGrid homeAdmin"><button type="button" id="openProfiles" class="homeTile"><span aria-hidden="true">📁</span>Expedientes</button><button type="button" id="openLic" class="homeTile"><span aria-hidden="true">🛡️</span>Licensing</button><button type="button" id="openCapacity" class="homeTile"><span aria-hidden="true">🧸</span>Vacantes</button><button type="button" id="openWait" class="homeTile"><span aria-hidden="true">📝</span>Lista de espera</button><button type="button" id="openCalendar" class="homeTile"><span aria-hidden="true">📅</span>Calendario</button><button type="button" id="openSafety" class="homeTile"><span aria-hidden="true">🎓</span>Simulacros y certificados</button></div><p class="hint" id="capDash">Consulta las vacantes por edad.</p></div>
-<details class="card homeCard"><summary>⚙️ Opciones de la aplicación</summary><button id="updateApp" class="secondary" type="button">Actualizar aplicación</button><button id="logout" type="button" class="secondary">Cerrar sesión</button></details><p class="hint" style="text-align:center">v3.0.1</p></section> 
+<details class="card homeCard"><summary>⚙️ Opciones de la aplicación</summary><label for="dashboardLanguage">Idioma del menú / Menu language</label><select id="dashboardLanguage"><option value="es">Español</option><option value="en">English</option></select><p class="hint">El idioma del menú es independiente del idioma de los reportes. Las pantallas internas siguen principalmente en español.</p><button id="updateApp" class="secondary" type="button">Actualizar aplicación</button><button id="logout" type="button" class="secondary">Cerrar sesión</button></details><p class="hint" style="text-align:center">v3.1.1</p></section> 
 <section id="calendar" class="hidden"><div class="card"><h2>&#128197; Calendario del daycare</h2><div class="quickGrid"><button id="calPrev" type="button">&#8592; Anterior</button><button id="calNext" type="button">Siguiente &#8594;</button></div><h3 id="calMonth" style="text-align:center"></h3><div id="calGrid" class="calGrid"></div><button id="calNew">+ Agregar evento</button><button id="calReload" class="secondary">Actualizar calendario</button><p id="calStatus" role="status"></p></div><div class="card" id="calEditor" hidden><h2 id="calEditTitle">Nuevo evento</h2><form id="calForm"><label>T&#237;tulo en espa&#241;ol</label><input id="calTitle" required maxlength="160"><label>Title in English (opcional)</label><input id="calTitleEn" maxlength="160"><label>Tipo de evento</label><select id="calType"><option value="holiday">D&#237;a festivo</option><option value="closure">Daycare cerrado</option><option value="vacation">Vacaciones</option><option value="birthday">Cumplea&#241;os</option><option value="appointment">Cita</option><option value="activity">Actividad</option><option value="document">Vencimiento de documento</option><option value="emergency_drill">Simulacro de emergencia</option><option value="other">Otro</option></select><label>Fecha inicial</label><input id="calStart" type="date" required><label>Fecha final (opcional)</label><input id="calEnd" type="date"><label><input id="calAllDay" type="checkbox" checked style="width:auto"> Todo el d&#237;a</label><div id="calTimes" hidden><label>Hora inicial</label><input id="calStartTime" type="time"><label>Hora final (opcional)</label><input id="calEndTime" type="time"></div><label>Descripci&#243;n en espa&#241;ol</label><textarea id="calDesc" rows="2"></textarea><label>Description in English (opcional)</label><textarea id="calDescEn" rows="2"></textarea><label><input id="calShare" type="checkbox" style="width:auto"> Permitir preparar aviso para padres</label><p class="hint">No se env&#237;a ning&#250;n mensaje autom&#225;ticamente. No incluyas informaci&#243;n privada en los avisos.</p><button id="calSave" type="submit">Guardar evento</button><button id="calCancel" type="button" class="secondary">Cancelar</button></form></div><div class="card"><h2>Eventos del mes</h2><div id="calList"></div></div><button id="calBack" class="secondary">Volver al inicio</button></section>
 <section id="health" class="hidden"><div class="card"><h2>&#129658; Salud y bienestar</h2><p class="hint">Registra &#250;nicamente hechos reales. Los registros complementan los formularios oficiales y las autorizaciones; no los sustituyen.</p><form id="healthForm"><label>Ni&#241;o</label><select id="healthChild" required></select><label>Fecha y hora del registro</label><input id="healthTime" type="datetime-local" required><label>Tipo de registro</label><select id="healthType" required><option value="">Seleccionar</option><option value="temperature">Temperatura / Temperature</option><option value="symptoms">S&#237;ntomas / Symptoms</option><option value="accident">Accidente / Accident</option><option value="incident">Incidente / Incident</option><option value="medication">Medicamento / Medication</option><option value="parent_notification">Aviso a padres / Parent notification</option></select><div id="hw_temperature_f" hidden><label for="h_temperature_f">Temperatura (&#176;F) / Temperature</label><input id="h_temperature_f" type="number" step="0.1" min="80" max="120"></div><div id="hw_symptoms" hidden><label for="h_symptoms">S&#237;ntomas / Symptoms</label><textarea id="h_symptoms" rows="2"></textarea></div><div id="hw_body_area" hidden><label for="h_body_area">Parte del cuerpo / Body area</label><input id="h_body_area" type="text"></div><div id="hw_description" hidden><label for="h_description">Descripci&#243;n / Description</label><textarea id="h_description" rows="2"></textarea></div><div id="hw_action_taken" hidden><label for="h_action_taken">Atenci&#243;n proporcionada / Action taken</label><textarea id="h_action_taken" rows="2"></textarea></div><div id="hw_medication_name" hidden><label for="h_medication_name">Medicamento / Medication</label><input id="h_medication_name" type="text"></div><div id="hw_medication_dose" hidden><label for="h_medication_dose">Dosis administrada / Dose</label><input id="h_medication_dose" type="text"></div><div id="hw_medication_route" hidden><label for="h_medication_route">V&#237;a de administraci&#243;n / Route</label><input id="h_medication_route" type="text"></div><div id="hw_parent_authorization" hidden><label for="h_parent_authorization">Autorizaci&#243;n documentada / Documented authorization</label><input id="h_parent_authorization" type="checkbox"></div><div id="hw_parent_notified" hidden><label for="h_parent_notified">Padres notificados / Parents notified</label><input id="h_parent_notified" type="checkbox"></div><div id="hw_parent_notified_at" hidden><label for="h_parent_notified_at">Fecha y hora de aviso / Notification time</label><input id="h_parent_notified_at" type="datetime-local"></div><div id="hw_notification_method" hidden><label for="h_notification_method">Medio de aviso / Method</label><input id="h_notification_method" type="text"></div><div id="hw_notified_person" hidden><label for="h_notified_person">Persona notificada / Person notified</label><input id="h_notified_person" type="text"></div><div id="hw_notes" hidden><label for="h_notes">Observaciones / Notes</label><textarea id="h_notes" rows="2"></textarea></div><button id="healthSave" type="submit">Guardar registro</button></form><p id="healthStatus" role="status"></p></div><div class="card"><h2>Historial de salud</h2><label>Ni&#241;o</label><select id="healthHistoryChild"></select><label>Fecha inicial</label><input id="healthStart" type="date"><label>Fecha final</label><input id="healthEnd" type="date"><button id="healthLoad">Consultar historial</button><button id="healthPdf" class="secondary">Descargar PDF individual</button><div id="healthList"></div></div><button id="healthBack" class="secondary">Volver al inicio</button></section>
 <section id="manageChildren" class="hidden"><div class="card"><h2>Administrar ni&#241;os</h2><button id="newProfile">Agregar nuevo ni&#241;o</button><button id="reloadProfiles" class="secondary">Actualizar lista</button><div id="profileList"></div></div><div class="card hidden" id="profileEditor"><h2>Expediente individual</h2><form id="profileForm"><label for="profile_name">Nombre completo</label><input id="profile_name" type="text" required maxlength="200">
@@ -87,7 +89,7 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <label for="profile_schedule_start">Hora de entrada</label><input id="profile_schedule_start" type="time" >
 <label for="profile_schedule_end">Hora de salida</label><input id="profile_schedule_end" type="time" >
 <label for="profile_weekly_rate">Cuota semanal ($)</label><input id="profile_weekly_rate" type="number" min="0" max="99999999.99" step="0.01">
-<label for="profile_notes">Observaciones</label><textarea id="profile_notes" rows="2"></textarea>
+<label for="profile_preferred_language">Idioma de reportes / Report language</label><select id="profile_preferred_language"><option value="both">Español + English</option><option value="es">Español</option><option value="en">English</option></select><label for="profile_notes">Observaciones</label><textarea id="profile_notes" rows="2"></textarea>
 <button type="submit" id="saveProfile">Guardar expediente</button><button type="button" id="cancelProfile" class="secondary">Cancelar</button></form></div><p id="profileStatus" role="status" class="hint"></p><button id="backProfiles" class="secondary">Volver al inicio</button></section>
 <section id="reports" class="hidden">
   <div class="card">
@@ -135,7 +137,7 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <label for="milkOz">Leche consumida (oz, opcional)</label><input id="milkOz" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 4">
 </div>
 <div id="diaperQuick" class="quickBox" hidden><p class="small">Selecciona uno o varios detalles reales:</p><div class="quickGrid" id="diaperButtons">
-<button type="button" aria-pressed="false" class="secondary" data-detail="Mojado / Wet">Mojado</button><button type="button" aria-pressed="false" class="secondary" data-detail="Seco / Dry">Seco</button><button type="button" aria-pressed="false" class="secondary" data-detail="Pop&#243; / Bowel movement">Pop&#243;</button><button type="button" aria-pressed="false" class="secondary" data-detail="Diarrea / Diarrhea">Diarrea</button><button type="button" aria-pressed="false" class="secondary" data-detail="Crema aplicada / Cream applied">Crema</button><button type="button" aria-pressed="false" class="secondary" data-detail="Cambio de ropa / Clothes changed">Cambio de ropa</button></div></div>
+<button type="button" aria-pressed="false" class="secondary" data-detail="Mojado / Wet">Mojado</button><button type="button" aria-pressed="false" class="secondary" data-detail="Seco / Dry">Seco</button><button type="button" aria-pressed="false" class="secondary" data-detail="Pop&#243; / Bowel movement">💩 Pop&#243; (sin especificar)</button><button type="button" aria-pressed="false" class="secondary" data-detail="Popó normal / Normal bowel movement">💩 Normal</button><button type="button" aria-pressed="false" class="secondary" data-detail="Popó blanda / Soft stool">💩 Blanda</button><button type="button" aria-pressed="false" class="secondary" data-detail="Popó dura / Hard stool">💩 Dura</button><button type="button" aria-pressed="false" class="secondary" data-detail="Diarrea / Diarrhea">Diarrea</button><button type="button" aria-pressed="false" class="secondary" data-detail="Crema aplicada / Cream applied">Crema</button><button type="button" aria-pressed="false" class="secondary" data-detail="Cambio de ropa / Clothes changed">Cambio de ropa</button></div></div>
       <label for="reportDetails">Detalles adicionales</label>
       <textarea id="reportDetails" rows="3"
         placeholder="Describe lo que ocurri&#243;"></textarea>
@@ -1245,6 +1247,10 @@ async function generateParentReport() {
 
   try {
     const child = historicalChildren.find(c => c.id === childId);
+    const {data:languageRow,error:languageError}=await supabase.from("daycare_children").select("preferred_language").eq("id",childId).single();
+    if(languageError)throw languageError;
+    const language=languageRow.preferred_language||"both";
+    const tr=(pair)=>{if(language==="both")return pair;const parts=pair.split(" / ");return parts.length===2?parts[language==="en"?1:0]:pair;};
     const [start, end] = dateRange(day);
     const { data: attendanceData, error: attendanceError } =
   await supabase
@@ -1265,15 +1271,15 @@ const attendanceTime = value =>
         hour: "numeric",
         minute: "2-digit"
       })
-    : "Pendiente / Pending";
+    : tr("Pendiente / Pending");
 
 const checkInText = attendance
   ? attendanceTime(attendance.check_in)
-  : "Sin registrar / Not recorded";
+  : tr("Sin registrar / Not recorded");
 
 const checkOutText = attendance
   ? attendanceTime(attendance.check_out)
-  : "Sin registrar / Not recorded";
+  : tr("Sin registrar / Not recorded");
 
     const { data, error } = await supabase
       .from("daycare_daily_reports")
@@ -1296,54 +1302,54 @@ const checkOutText = attendance
       .eq("child_id", childId).gte("checked_at", start).lt("checked_at", end)
       .order("checked_at", {ascending:false}).limit(1).maybeSingle();
     if (lastNapError) throw lastNapError;
-    const napLines = ["\u{1f319} Siesta / Nap"];
+    const napLines = [tr("\u{1f319} Siesta / Nap")];
     const {data:sleepRows,error:sleepError}=await supabase.from("daycare_sleep_sessions").select("started_at,ended_at").eq("child_id",childId).gte("started_at",start).lt("started_at",end).order("started_at",{ascending:true});
     if(sleepError) throw sleepError;
     if(sleepRows?.length){
       sleepRows.forEach((r,i)=>{
-        napLines.push("Siesta / Nap "+(i+1));
-        napLines.push("Se durmi\u00f3 / Fell asleep: "+attendanceTime(r.started_at));
-        napLines.push("Despert\u00f3 / Woke up: "+(r.ended_at?attendanceTime(r.ended_at):"Pendiente / Pending"));
-        if(r.ended_at){const m=Math.max(0,Math.round((Date.parse(r.ended_at)-Date.parse(r.started_at))/60000));napLines.push("Duraci\u00f3n / Duration: "+Math.floor(m/60)+" h "+m%60+" min");}
+        napLines.push(tr("Siesta / Nap")+" "+(i+1));
+        napLines.push(tr("Se durmi\u00f3 / Fell asleep")+": "+attendanceTime(r.started_at));
+        napLines.push(tr("Despert\u00f3 / Woke up")+": "+(r.ended_at?attendanceTime(r.ended_at):tr("Pendiente / Pending")));
+        if(r.ended_at){const m=Math.max(0,Math.round((Date.parse(r.ended_at)-Date.parse(r.started_at))/60000));napLines.push(tr("Duraci\u00f3n / Duration")+": "+Math.floor(m/60)+" h "+m%60+" min");}
       });
     } else if (!firstNap) {
-      napLines.push("Sin revisiones registradas / No checks recorded");
+      napLines.push(tr("Sin revisiones registradas / No checks recorded"));
     } else {
-      napLines.push("Durmi\u00f3 (primera revisi\u00f3n) / Fell asleep (first check): " + attendanceTime(firstNap.checked_at));
+      napLines.push(tr("Durmi\u00f3 (primera revisi\u00f3n) / Fell asleep (first check)")+": " + attendanceTime(firstNap.checked_at));
       if (lastNap && lastNap.checked_at !== firstNap.checked_at) {
         const minutes = Math.max(0, Math.round((Date.parse(lastNap.checked_at) - Date.parse(firstNap.checked_at)) / 60000));
-        napLines.push("Despert\u00f3 (estimado, \u00faltima revisi\u00f3n) / Woke up (estimated, last check): " + attendanceTime(lastNap.checked_at));
-        napLines.push("Duraci\u00f3n estimada / Estimated duration: " + Math.floor(minutes / 60) + " h " + (minutes % 60) + " min");
+        napLines.push(tr("Despert\u00f3 (estimado, \u00faltima revisi\u00f3n) / Woke up (estimated, last check)")+": " + attendanceTime(lastNap.checked_at));
+        napLines.push(tr("Duraci\u00f3n estimada / Estimated duration")+": " + Math.floor(minutes / 60) + " h " + (minutes % 60) + " min");
       } else {
-        napLines.push("Despert\u00f3 / Woke up: Pendiente / Pending (solo una revisi\u00f3n / only one check)");
+        napLines.push(tr("Despert\u00f3 / Woke up: Pendiente / Pending (solo una revisi\u00f3n / only one check)"));
       }
     }
     napLines.push("");
 
     const labels = {
-  alimentacion: "\u{1f34e} Alimentaci\u00f3n / Meals",
-  panales: "\u{1f37c} Pa\u00f1ales / Diapers",
-  bano: "\u{1f6bd} Uso del ba\u00f1o / Potty",
-  siesta: "\u{1f319} Siesta / Nap",
-  actividades: "\u{1f3a8} Actividades / Activities",
-  estado_animo: "\u{1f497} Estado de \u00e1nimo / Mood",
-  observaciones: "\u{1f4dd} Observaciones / Notes"
+  alimentacion: tr("\u{1f34e} Alimentaci\u00f3n / Meals"),
+  panales: tr("\u{1f37c} Pa\u00f1ales / Diapers"),
+  bano: tr("\u{1f6bd} Uso del ba\u00f1o / Potty"),
+  siesta: tr("\u{1f319} Siesta / Nap"),
+  actividades: tr("\u{1f3a8} Actividades / Activities"),
+  estado_animo: tr("\u{1f497} Estado de \u00e1nimo / Mood"),
+  observaciones: tr("\u{1f4dd} Observaciones / Notes")
 };
 
     const lines = [
   "\u{1f497} LITTLE ANGELS DAYCARE",
-  "Que el amor sea tu gu\u00eda",
-  "Let love be your guide",
+  ...(language==="en"?[]:["Que el amor sea tu gu\u00eda"]),
+  ...(language==="es"?[]:["Let love be your guide"]),
   "",
-  "Reporte diario / Daily Report",
+  tr("Reporte diario / Daily Report"),
   "",
 
-    "Ni\u00f1o / Child: " + (child?.name || "Ni\u00f1o / Child"),
-"Fecha / Date: " + day,
+    tr("Ni\u00f1o / Child")+": " + (child?.name || tr("Ni\u00f1o / Child")),
+tr("Fecha / Date")+": " + day,
 "",
-"\u{1f552} Asistencia / Attendance",
-"Entrada / Check-in: " + checkInText,
-"Salida / Check-out: " + checkOutText,
+tr("\u{1f552} Asistencia / Attendance"),
+tr("Entrada / Check-in")+": " + checkInText,
+tr("Salida / Check-out")+": " + checkOutText,
 "",
 ...napLines
 ];  
@@ -1356,12 +1362,10 @@ const bilingualDetails = {
   "Potty accident": "Accidente / Potty accident",
   "Potty attempt - no result": "Intent\u00f3 sin \u00e9xito / Potty attempt - no result"
 };
-    const records = (data || []).filter(
-      record => record.category !== "actividades"
-    );
+    const records = data || [];
 
     if (!records.length) {
-      lines.push("No hay registros para esta fecha / No records for this date");
+      lines.push(tr("No hay registros para esta fecha / No records for this date"));
     } else {
       for (const record of records) {
         const time = formatTime(record.activity_time);
@@ -1369,13 +1373,17 @@ const bilingualDetails = {
 
         lines.push(category);
         const detail = String(record.details ?? "").trim();
-lines.push(time + " \u2014 " + (bilingualDetails[detail] || detail));
+const known = new Set([...Object.values(bilingualDetails),...groupKinds.map(k=>k[2]),...Array.from($("mealType").options,o=>o.value),...Array.from($("mealPortion").options,o=>o.value),...Array.from($("diaperButtons").querySelectorAll("button"),b=>b.dataset.detail),"Feliz / Happy","Tranquilo / Calm","Triste / Sad","Frustrado / Frustrated","Cansado / Tired"]);
+const rendered=detail.split(" | ").map(part=>{const p=bilingualDetails[part]||part;if(known.has(p))return tr(p);if(/^Leche \/ Milk: [0-9.]+ oz$/.test(p))return tr("Leche / Milk")+p.slice(p.indexOf(":"));return part;}).join(" | ");
+lines.push(time + " \u2014 " + rendered);
         lines.push("");
       }
     }
 
     const health = await healthRows(childId,day,day);
-    if(health.length){lines.push("", "Salud y bienestar / Health and wellness");for(const r of health)lines.push(healthText(r), "");}
+    if(health.length){lines.push("", tr("Salud y bienestar / Health and wellness"));for(const r of health){const h=[new Date(r.recorded_at).toLocaleString(language==="es"?"es-US":"en-US")+" | "+tr(healthTypes[r.record_type]||r.record_type)];for(const k of healthFields){const v=r[k];if(v===null||v===undefined||v==="")continue;h.push(tr(healthLabels[k])+": "+(typeof v==="boolean"?(v?tr("Sí / Yes"):"No"):k==="parent_notified_at"?new Date(v).toLocaleString(language==="es"?"es-US":"en-US"):String(v)));}lines.push(h.join("\n"), "");}}
+    if(language!=="both")lines.push("",language==="en"?"Note: provider-entered text may remain in its original language.":"Nota: el texto libre puede conservar su idioma original.");
+    if(!accessReady||!isViewOpen("parentReports")||$("parentReportChild").value!==childId||$("parentReportDate").value!==day)return;
     const report = lines.join("\n");
     output.textContent = report;
     output.style.whiteSpace = "pre-wrap";
@@ -1423,14 +1431,16 @@ async function refreshSleepCards(){
     panel.replaceChildren();
     for(const child of childrenCache){
       const id=String(child.id), session=(data||[]).find(r=>String(r.child_id)===id);
-      const card=document.createElement("div"); card.className="child";
+      const card=document.createElement("div"); card.className="easySleep";
       const name=document.createElement("strong"); name.textContent=child.name;
       const status=document.createElement("p");
       status.textContent=session ? "Durmiendo desde " + formatTime(session.started_at) : "Sin siesta activa registrada";
       if(session) status.dataset.sleepStart=session.started_at;
       const b=document.createElement("button"); b.textContent=session?"Ya despert\u00f3":"Se durmi\u00f3";
       b.onclick=()=>changeSleep(id,session,b);
-      card.append(name,status,b); panel.append(card);
+      card.append(name,status);
+      if(session){const review=document.createElement("button");review.type="button";review.textContent="✓ Realizar revisión";review.onclick=()=>easyOpenReview(id);card.append(review);b.className="secondary";}
+      card.append(b); panel.append(card);
     }
   } catch(e){panel.textContent="No se pudo consultar el sue\u00f1o: "+e.message;}
   finally {sleepLoading=false;}
@@ -1575,10 +1585,7 @@ $("napForm").before(panel);
       review.textContent = "Realizar revisi\u00f3n";
       review.onclick = () => {
         showView("naps");
-        $("napChild").value = id;
-        $("napForm").scrollIntoView({
-          behavior: "smooth"
-        });
+        easyOpenReview(id);
       };
 
       box.appendChild(review);
@@ -2379,11 +2386,11 @@ setInterval(() => {
 }, 30000);
   
 
-const profileFields = ['name', 'birth_date', 'enrollment_date', 'parent_name', 'parent_phone', 'parent_email', 'emergency_name', 'emergency_phone', 'authorized_pickup', 'allergies', 'special_care', 'schedule_start', 'schedule_end', 'weekly_rate', 'notes', 'attends_school', 'school_verified'];
+const profileFields = ['name', 'birth_date', 'enrollment_date', 'parent_name', 'parent_phone', 'parent_email', 'emergency_name', 'emergency_phone', 'authorized_pickup', 'allergies', 'special_care', 'schedule_start', 'schedule_end', 'weekly_rate', 'notes', 'attends_school', 'school_verified', 'preferred_language'];
 let profileId=null, profileBusy=false, profileEpoch=0;
 function profileStatus(msg){$("profileStatus").textContent=msg;}
 function clearProfiles(){profileEpoch++; profileId=null; $("profileForm").reset(); $("profileEditor").classList.add("hidden"); $("profileList").replaceChildren(); profileStatus("");}
-function editProfile(row){profileId=row?.id||null; $("profileForm").reset(); for(const k of profileFields){let val=row?.[k]??""; if(k.startsWith("schedule_") && val) val=String(val).slice(0,5); if($("profile_"+k).type==="checkbox")$("profile_"+k).checked=val===true;else $("profile_"+k).value=val;} $("profileEditor").classList.remove("hidden"); $("profileEditor").scrollIntoView({behavior:"smooth"});}
+function editProfile(row){profileId=row?.id||null; $("profileForm").reset(); for(const k of profileFields){let val=row?.[k]??(k==="preferred_language"?"both":""); if(k.startsWith("schedule_") && val) val=String(val).slice(0,5); if($("profile_"+k).type==="checkbox")$("profile_"+k).checked=val===true;else $("profile_"+k).value=val;} $("profileEditor").classList.remove("hidden"); $("profileEditor").scrollIntoView({behavior:"smooth"});}
 async function loadProfiles(){const epoch=++profileEpoch; const list=$("profileList"); list.textContent="Cargando..."; try{if(!(await hasMfaSession())) throw Error("Acceso no autorizado"); const {data,error}=await supabase.from("daycare_children").select("id,active,"+profileFields.join(",")).order("name"); if(error)throw error; if(epoch!==profileEpoch || !accessReady || !isViewOpen("manageChildren"))return; list.replaceChildren(); for(const active of [true,false]){const h=document.createElement("h3"); h.textContent=active?"Activos":"Inactivos"; list.append(h); for(const child of (data||[]).filter(c=>c.active===active)){const box=document.createElement("div");box.className="child";const name=document.createElement("strong");name.textContent=child.name; const edit=document.createElement("button");edit.textContent="Editar expediente";edit.onclick=()=>editProfile(child);const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=active?"Desactivar":"Reactivar";toggle.onclick=()=>toggleProfile(child,toggle);box.append(name,edit,toggle);list.append(box);}}}catch(e){if(epoch===profileEpoch)list.textContent="Error: "+e.message;}}
 async function toggleProfile(child,b){if(profileBusy||!confirm((child.active?"Desactivar ":"Reactivar ")+child.name+"?"))return; profileBusy=true;b.disabled=true;try{if(!(await hasMfaSession()))throw Error("Acceso no autorizado");if(child.active){const {data,error}=await supabase.from("daycare_sleep_sessions").select("id").eq("child_id",child.id).is("ended_at",null).limit(1);if(error)throw error;if(data.length)throw Error("Finaliza la siesta activa primero.");const r=await supabase.from("daycare_nap_reminders").select("child_id").eq("child_id",child.id).eq("active",true).limit(1);if(r.error)throw r.error;if(r.data.length)throw Error("Finaliza el recordatorio de siesta primero.");const records=await getRecords(localDate());if(records.some(r=>r.child_id===child.id&&!r.check_out))throw Error("Registra la salida primero.");}const {error}=await supabase.from("daycare_children").update({active:!child.active}).eq("id",child.id).eq("active",child.active).select("id").single();if(error)throw error;await getChildren();if(accessReady&&isViewOpen("manageChildren")){await loadProfiles();profileStatus("Estado actualizado. Historial conservado.");}}catch(e){profileStatus(e.message);}finally{profileBusy=false;b.disabled=false;}}
 $("openProfiles").onclick=()=>{showView("manageChildren");clearProfiles();loadProfiles();};
@@ -2391,7 +2398,7 @@ $("newProfile").onclick=()=>editProfile(null);
 $("reloadProfiles").onclick=loadProfiles;
 $("cancelProfile").onclick=()=>{$("profileForm").reset();profileId=null;$("profileEditor").classList.add("hidden");};
 $("backProfiles").onclick=()=>{if(profileBusy)return;clearProfiles();showView("dashboard");};
-$("profileForm").onsubmit=async e=>{e.preventDefault();if(profileBusy)return;const payload={};for(const k of profileFields){const el=$("profile_"+k);const v=el.value.trim();payload[k]=el.type==="checkbox"?el.checked:v||null;}if(!payload.name){profileStatus("Introduce el nombre.");return;}if(payload.birth_date&&payload.birth_date>localDate()){profileStatus("Fecha de nacimiento futura.");return;}if(payload.weekly_rate!==null)payload.weekly_rate=Number(payload.weekly_rate);profileBusy=true;$("saveProfile").disabled=true;const id=profileId;try{if(!(await hasMfaSession()))throw Error("Acceso no autorizado");const q=supabase.from("daycare_children");const {error}=await (id?q.update(payload).eq("id",id):q.insert({...payload,active:true})).select("id").single();if(error)throw error;await getChildren();if(accessReady&&isViewOpen("manageChildren")){clearProfiles();await loadProfiles();profileStatus("Expediente guardado.");}}catch(e){profileStatus("Error: "+e.message);}finally{profileBusy=false;$("saveProfile").disabled=false;}};
+$("profileForm").onsubmit=async e=>{e.preventDefault();if(profileBusy)return;const payload={};for(const k of profileFields){const el=$("profile_"+k);const v=el.value.trim();payload[k]=el.type==="checkbox"?el.checked:k==="preferred_language"?(v||"both"):v||null;}if(!payload.name){profileStatus("Introduce el nombre.");return;}if(payload.birth_date&&payload.birth_date>localDate()){profileStatus("Fecha de nacimiento futura.");return;}if(payload.weekly_rate!==null)payload.weekly_rate=Number(payload.weekly_rate);profileBusy=true;$("saveProfile").disabled=true;const id=profileId;try{if(!(await hasMfaSession()))throw Error("Acceso no autorizado");const q=supabase.from("daycare_children");const {error}=await (id?q.update(payload).eq("id",id):q.insert({...payload,active:true})).select("id").single();if(error)throw error;await getChildren();if(accessReady&&isViewOpen("manageChildren")){clearProfiles();await loadProfiles();profileStatus("Expediente guardado.");}}catch(e){profileStatus("Error: "+e.message);}finally{profileBusy=false;$("saveProfile").disabled=false;}};
 
 const healthFields=["temperature_f", "symptoms", "body_area", "description", "action_taken", "medication_name", "medication_dose", "medication_route", "parent_authorization", "parent_notified", "parent_notified_at", "notification_method", "notified_person", "notes"];
 const healthLabels={"temperature_f": "Temperatura (\u00b0F) / Temperature", "symptoms": "S\u00edntomas / Symptoms", "body_area": "Parte del cuerpo / Body area", "description": "Descripci\u00f3n / Description", "action_taken": "Atenci\u00f3n proporcionada / Action taken", "medication_name": "Medicamento / Medication", "medication_dose": "Dosis administrada / Dose", "medication_route": "V\u00eda de administraci\u00f3n / Route", "parent_authorization": "Autorizaci\u00f3n documentada / Documented authorization", "parent_notified": "Padres notificados / Parents notified", "parent_notified_at": "Fecha y hora de aviso / Notification time", "notification_method": "Medio de aviso / Method", "notified_person": "Persona notificada / Person notified", "notes": "Observaciones / Notes"};
@@ -2557,6 +2564,63 @@ $('quickActivities').onclick=()=>openGroupReport('activity');
 $('groupAll').onclick=()=>{groupSelected=new Set(groupChildren.map(c=>String(c.id)));groupDraw();};$('groupNone').onclick=()=>{groupSelected.clear();groupAmounts.clear();groupDraw();};
 $('groupBack').onclick=()=>{if(!groupBusy)showView('dashboard');};$('groupIndividual').onclick=async()=>{if(groupBusy)return;const kind=groupKind;await $('openReports').onclick();if(!accessReady||!isViewOpen('reports'))return;$('reportCategory').value=['breakfast','lunch','snackAM','snackPM','milk'].includes(kind)?'alimentacion':'actividades';$('reportCategory').dispatchEvent(new Event('change'));if($('reportCategory').value==='alimentacion'){$('mealType').value=groupKinds.find(k=>k[0]===kind)[2];$('mealType').dispatchEvent(new Event('change'));}};
 $('groupForm').onsubmit=async e=>{e.preventDefault();if(groupBusy||groupUncertain||!groupSelected.size||!accessReady)return;const epoch=groupEpoch,kind=groupKind,ids=[...groupSelected],amounts=new Map(groupAmounts),note=$('groupNote').value.trim();if(groupMeal()&&!note){$('groupStatus').textContent='Escribe o dicta qué les serviste.';$('groupNote').focus();return;}groupBusy=true;groupDraw();$('groupBack').disabled=true;$('groupIndividual').disabled=true;let sent=false;try{if(!await hasMfaSession())throw Error('Completa la doble verificación.');const {data:{user},error}=await supabase.auth.getUser();if(error||!user)throw Error('Inicia sesión nuevamente.');const now=new Date(),day=localDate(now);const [records,abs,kids]=await Promise.all([getRecords(day),supabase.from('daycare_absences').select('child_id').eq('absence_date',day),supabase.from('daycare_children').select('id').eq('active',true)]);if(abs.error||kids.error)throw Error('No se pudo verificar la asistencia actual.');const present=new Set(records.filter(r=>!r.check_out).map(r=>String(r.child_id))),excluded=new Set((abs.data||[]).map(r=>String(r.child_id))),active=new Set((kids.data||[]).map(r=>String(r.id)));if(ids.some(id=>!present.has(id)||excluded.has(id)||!active.has(id)))throw Error('Cambió la asistencia. Regresa al inicio y vuelve a abrir el registro grupal.');if(epoch!==groupEpoch||!accessReady||!isViewOpen('groupReports'))return;const title=groupKinds.find(k=>k[0]===kind)[2];const rows=ids.map(id=>{const parts=[title];if(note)parts.push(note);const amt=amounts.get(id);if(kind==='milk'&&amt!==undefined&&amt!==''){if(!Number.isFinite(Number(amt))||Number(amt)<0)throw Error('Revisa las onzas.');parts.push('Leche / Milk: '+amt+' oz');}else if(groupMeal()&&amt)parts.push(amt);return {child_id:id,activity_date:day,activity_time:now.toISOString(),category:groupMeal()||kind==='milk'?'alimentacion':'actividades',details:parts.join(' | '),created_by:user.id};});sent=true;const result=await supabase.from('daycare_daily_reports').insert(rows);if(result.error){if(result.status>=400&&result.status<500)sent=false;throw result.error;}if(epoch===groupEpoch){$('groupNote').value='';groupAmounts.clear();$('groupStatus').textContent='✓ Registro guardado para '+ids.length+' niños.';}}catch(err){if(epoch===groupEpoch){groupUncertain=sent;$('groupStatus').textContent=sent?'No se pudo confirmar el guardado. Revisa el historial individual antes de repetir.':(err.message||'No se pudo guardar.');}}finally{groupBusy=false;$('groupBack').disabled=false;$('groupIndividual').disabled=false;if(epoch===groupEpoch)groupDraw();}};
+
+
+// Easy Mode: existing forms and existing database handlers remain authoritative.
+function easyChoices(id, labels={}){
+ const select=$(id), grid=document.createElement('div');grid.className='easyGrid';grid.setAttribute('role','group');grid.setAttribute('aria-label',select.labels?.[0]?.textContent||id);
+ select.after(grid);
+ function draw(){grid.replaceChildren();for(const o of select.options){if(!o.value)continue;const b=document.createElement('button');b.type='button';b.textContent=labels[o.value]||o.textContent;b.setAttribute('aria-pressed',String(select.value===o.value));b.disabled=select.disabled;b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));};grid.append(b);}}
+ select.addEventListener('change',draw);draw();return draw;
+}
+function easyCollapseCard(id,title){const card=$(id).closest('.card');const d=document.createElement('details');d.className='easyDetails';const sum=document.createElement('summary');sum.textContent=title;d.append(sum);while(card.firstChild)d.append(card.firstChild);card.append(d);return d;}
+const easyNapReview=easyCollapseCard('napForm','✓ Registrar revisión de sueño');
+easyCollapseCard('napManualForm','🕒 Registro manual de revisión');
+easyCollapseCard('napHistoryDate','📋 Historial y PDF de siestas');
+easyCollapseCard('manualForm','🕒 Registro manual de asistencia');
+easyCollapseCard('absenceChild','🏠 Ausencias y cierres');
+easyCollapseCard('historyDate','📋 Historial y PDF de asistencia');
+easyCollapseCard('reportHistoryDate','📋 Historial diario');
+const easyNapChild=easyChoices('napChild');
+const easyNapPos=easyChoices('napPosition',{'Boca arriba':'⬆️ Boca arriba','De lado':'↔️ De lado','Boca abajo':'⬇️ Boca abajo'});
+const easyNapBreath=easyChoices('napBreathing',{'Normal':'Normal','Requiere atención':'⚠️ Requiere atención'});
+function easyOpenReview(id){if(!accessReady)return;easyNapReview.open=true;$('napChild').value=id;$('napPosition').value='';$('napBreathing').value='';$('napNotes').value='';easyNapChild();easyNapPos();easyNapBreath();$('napForm').scrollIntoView({behavior:'smooth',block:'start'});}
+const oldOpenNaps=$('openNaps').onclick;$('openNaps').onclick=async()=>{await oldOpenNaps();if(!isViewOpen('naps')||!accessReady)return;$('napChild').selectedIndex=-1;$('napPosition').value='';$('napBreathing').value='';$('napNotes').value='';easyNapChild();easyNapPos();easyNapBreath();};
+// Clear the visual choices after the original asynchronous submit has reset them.
+$('napForm').addEventListener('submit',()=>{const timer=setInterval(()=>{if(!$('napAuto').disabled){clearInterval(timer);easyNapPos();easyNapBreath();}},150);setTimeout(()=>clearInterval(timer),30000);});
+const easyReportKid=easyChoices('reportChild');const easyReportCat=easyChoices('reportCategory');const easyPotty=easyChoices('pottyType');
+const easyHealthKid=easyChoices('healthChild');const easyHealthType=easyChoices('healthType');
+const oldHealthOpen=$('openHealth').onclick;$('openHealth').onclick=async()=>{await oldHealthOpen();if(isViewOpen('health')){easyHealthKid();easyHealthType();}};
+const oldReportsOpen=$('openReports').onclick;$('openReports').onclick=async()=>{await oldReportsOpen();if(isViewOpen('reports')){easyReportKid();easyReportCat();easyPotty();}};
+const easyTime=document.createElement('details');easyTime.className='easyDetails';const easyTimeSummary=document.createElement('summary');easyTimeSummary.textContent='🕒 Fecha y hora (editar si es necesario)';easyTime.append(easyTimeSummary);
+const dateLabel=document.querySelector('label[for="reportDate"]');dateLabel.before(easyTime);for(const id of ['reportDate','reportTime']){easyTime.append(document.querySelector('label[for="'+id+'"]'),$(id));}
+let easyAutoTime=false;
+const easyCatSelect=$('reportCategory');
+function easyRefreshReport(){easyReportKid();easyReportCat();easyPotty();}
+const oldReportOpen2=$('openReports').onclick;$('openReports').onclick=async()=>{easyAutoTime=false;easyTime.open=true;await oldReportOpen2();};
+async function easyIndividual(category){await openQuickCategory(category);if(!accessReady||!isViewOpen('reports'))return;easyAutoTime=true;easyTime.open=false;$('reportChild').selectedIndex=-1;easyRefreshReport();}
+$('quickDiapers').onclick=()=>easyIndividual('panales');$('quickPotty').onclick=()=>easyIndividual('bano');$('quickNotes').onclick=()=>easyIndividual('observaciones');
+// Stamp the actual save time only in quick mode, unless the provider opens the time editor.
+$('reportForm').addEventListener('submit',()=>{if(easyAutoTime&&!easyTime.open){const now=new Date();$('reportDate').value=localDate(now);$('reportTime').value=timeForInput(now);}},true);
+const stools=[...$('diaperButtons').querySelectorAll('button')].filter(b=>/Popó|Diarrea/.test(b.dataset.detail));
+for(const b of stools){const original=b.onclick;b.onclick=()=>{if(b.getAttribute('aria-pressed')!=='true')for(const other of stools){if(other!==b){other.setAttribute('aria-pressed','false');other.classList.add('secondary');}}original();};}
+// Optional emotion presets use the same daily report category and details field.
+const moods=document.createElement('div');moods.className='easyGrid';$('reportDetails').before(moods);for(const [title,value] of [['😊 Feliz','Feliz / Happy'],['😌 Tranquilo','Tranquilo / Calm'],['😢 Triste','Triste / Sad'],['😣 Frustrado','Frustrado / Frustrated'],['😴 Cansado','Cansado / Tired']]){const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=()=>{$('reportDetails').value=value;};moods.append(b);}
+function easyMoodToggle(){moods.hidden=easyCatSelect.value!=='estado_animo';moods.style.display=moods.hidden?'none':'';}
+easyCatSelect.addEventListener('change',easyMoodToggle);easyMoodToggle();
+const moodBtn=document.createElement('button');moodBtn.type='button';moodBtn.className='homeTile';moodBtn.textContent='😊 Estado de ánimo';moodBtn.onclick=()=>easyIndividual('estado_animo');$('quickNotes').after(moodBtn);
+
+
+// Translate the dashboard only; never translate data values or names.
+const menuLabels={openAttendance:"Attendance",openNaps:"Naps",openGroup:"Group log",quickMeals:"Meals",quickMilk:"Milk",quickDiapers:"Diapers",quickPotty:"Potty",quickActivities:"Activities",quickNotes:"Notes",openHealth:"Health",openReports:"Daily history",openParentReports:"Parent reports",openProfiles:"Child profiles",openLic:"Licensing",openCapacity:"Open spots",openWait:"Waitlist",openCalendar:"Calendar",openSafety:"Drills and certificates",updateApp:"Update app",logout:"Sign out",refreshStats:"↻ Refresh summary"};
+const menuTexts=[];
+for(const [id,en] of Object.entries(menuLabels)){const el=$(id);const node=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(node)menuTexts.push([node,node.textContent,en]);}
+const headings=[...$("dashboard").querySelectorAll("h2")];for(const [i,en] of ["Today 💗","Quick log","Administration"].entries()){const node=headings[i]?.firstChild;if(node)menuTexts.push([node,node.textContent,en]);}
+for(const [i,en] of ["Present","Sleeping","Checks due"].entries()){const el=$("dashboard").querySelectorAll(".stat")[i];const node=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(node)menuTexts.push([node,node.textContent,en]);}
+menuTexts.push([moodBtn.firstChild,moodBtn.textContent,"😊 Mood"]);
+function applyMenuLanguage(){const en=$("dashboardLanguage").value==="en";for(const [node,es,english] of menuTexts)node.textContent=en?english:es;try{localStorage.setItem("littleAngelsMenuLanguage",en?"en":"es");}catch{}}
+try{$("dashboardLanguage").value=localStorage.getItem("littleAngelsMenuLanguage")==="en"?"en":"es";}catch{}
+$("dashboardLanguage").onchange=applyMenuLanguage;applyMenuLanguage();
 
 // Initialize only after every form, handler and synchronization variable exists.
 try {
