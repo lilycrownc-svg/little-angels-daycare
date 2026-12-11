@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="https://lilycrownc-svg.github.io/little-angels-daycare/29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
-<!-- RELEASE 2.1.1 - CONTROL DE SUENO -->
+<!-- RELEASE 2.2 - ADMINISTRAR NINOS -->
 <style>
 * { box-sizing: border-box; }
 body { font-family: Arial, sans-serif; background:#fff7f9; color:#493a44; margin:0; padding:20px; }
@@ -93,8 +93,24 @@ label { display:block; margin-top:10px; font-weight:bold; }
   <p>Consulta el reporte individual de cada ni&#241;o y env&#237;alo por mensaje de texto.</p>
   <button id="openParentReports">Abrir reportes para padres</button>
 </div>
-<p class="hint" style="text-align:center">v2.1.1</p>
+<div class="card"><h2>Administrar ni&#241;os</h2><p>Inscripciones y expedientes individuales.</p><button id="openProfiles">Abrir administraci&#243;n</button></div><p class="hint" style="text-align:center">v2.2</p>
 </section> 
+<section id="manageChildren" class="hidden"><div class="card"><h2>Administrar ni&#241;os</h2><button id="newProfile">Agregar nuevo ni&#241;o</button><button id="reloadProfiles" class="secondary">Actualizar lista</button><div id="profileList"></div></div><div class="card hidden" id="profileEditor"><h2>Expediente individual</h2><form id="profileForm"><label for="profile_name">Nombre completo</label><input id="profile_name" type="text" required maxlength="200">
+<label for="profile_birth_date">Fecha de nacimiento</label><input id="profile_birth_date" type="date" >
+<label for="profile_enrollment_date">Fecha de inscripci&#243;n</label><input id="profile_enrollment_date" type="date" >
+<label for="profile_parent_name">Padre, madre o tutor</label><input id="profile_parent_name" type="text" >
+<label for="profile_parent_phone">Tel&#233;fono</label><input id="profile_parent_phone" type="tel" >
+<label for="profile_parent_email">Correo electr&#243;nico</label><input id="profile_parent_email" type="email" >
+<label for="profile_emergency_name">Contacto de emergencia</label><input id="profile_emergency_name" type="text" >
+<label for="profile_emergency_phone">Tel&#233;fono de emergencia</label><input id="profile_emergency_phone" type="tel" >
+<label for="profile_authorized_pickup">Personas autorizadas para recoger</label><textarea id="profile_authorized_pickup" rows="2"></textarea>
+<label for="profile_allergies">Alergias</label><textarea id="profile_allergies" rows="2"></textarea>
+<label for="profile_special_care">Cuidados especiales</label><textarea id="profile_special_care" rows="2"></textarea>
+<label for="profile_schedule_start">Hora de entrada</label><input id="profile_schedule_start" type="time" >
+<label for="profile_schedule_end">Hora de salida</label><input id="profile_schedule_end" type="time" >
+<label for="profile_weekly_rate">Cuota semanal ($)</label><input id="profile_weekly_rate" type="number" min="0" max="99999999.99" step="0.01">
+<label for="profile_notes">Observaciones</label><textarea id="profile_notes" rows="2"></textarea>
+<button type="submit" id="saveProfile">Guardar expediente</button><button type="button" id="cancelProfile" class="secondary">Cancelar</button></form></div><p id="profileStatus" role="status" class="hint"></p><button id="backProfiles" class="secondary">Volver al inicio</button></section>
 <section id="reports" class="hidden">
   <div class="card">
     <h2>Reportes diarios &#128151;</h2>
@@ -392,10 +408,11 @@ const supabase=createClient(
 
 const $=id=>document.getElementById(id);
 let childrenCache=[];
+let historicalChildren=[];
 const setMessage=text=>{$("message").textContent=text;};
 
 function showView(view){
-for(const id of ["login","mfa","dashboard","attendance","naps","reports","parentReports"])
+for(const id of ["login","mfa","dashboard","attendance","naps","reports","parentReports","manageChildren"])
 $(id).classList.toggle("hidden",id!==view);
 if(view==="dashboard") refreshDashboard();
 }
@@ -542,9 +559,10 @@ $("mfaCancel").onclick = async () => {
 
 async function getChildren(){
 const {data,error}=await supabase.from("daycare_children")
-.select("id,name").eq("active",true).order("name");
+.select("id,name,active").order("name");
 if(error)throw error;
-childrenCache=data||[];
+historicalChildren=data||[];
+childrenCache=historicalChildren.filter(c=>c.active);
 
 for(const id of ["absenceChild","manualChild","napChild","napManualChild","napHistoryChild","reportChild","reportHistoryChild","parentReportChild"]){
 const select=$(id),old=select.value;
@@ -555,7 +573,7 @@ all.value="";
 all.textContent="Todos los ni\u00f1os";
 select.appendChild(all);
 }
-for(const child of childrenCache){
+for(const child of (["napHistoryChild","reportHistoryChild","parentReportChild"].includes(id)?historicalChildren:childrenCache)){
 const option=document.createElement("option");
 option.value=child.id;
 option.textContent=child.name;
@@ -754,7 +772,7 @@ async function loadHistory(){
     }
 
     for(const record of records){
-      const child = childrenCache.find(
+      const child = historicalChildren.find(
         c => String(c.id) === String(record.child_id)
       );
 
@@ -781,7 +799,7 @@ async function loadHistory(){
     }
 
     for(const absence of absences){
-      const child = childrenCache.find(
+      const child = historicalChildren.find(
         c => String(c.id) === String(absence.child_id)
       );
 
@@ -993,7 +1011,7 @@ list.textContent="No hay revisiones registradas en esta fecha.";
 return;
 }
 for(const record of data){
-const child=childrenCache.find(c=>c.id===record.child_id);
+const child=historicalChildren.find(c=>c.id===record.child_id);
 const box=document.createElement("div");
 const heading=document.createElement("h3");
 const details=document.createElement("p");
@@ -1178,7 +1196,7 @@ async function loadReportHistory(){
     };
 
     for(const record of data){
-      const child=childrenCache.find(
+      const child=historicalChildren.find(
         c=>c.id===record.child_id
       );
 
@@ -1244,7 +1262,7 @@ async function generateParentReport() {
   output.textContent = "Preparando reporte...";
 
   try {
-    const child = childrenCache.find(c => c.id === childId);
+    const child = historicalChildren.find(c => c.id === childId);
     const [start, end] = dateRange(day);
     const { data: attendanceData, error: attendanceError } =
   await supabase
@@ -1484,7 +1502,7 @@ async function syncNapReminders() {
   napReminders.clear();
 
   for (const row of data || []) {
-    const child = childrenCache.find(
+    const child = historicalChildren.find(
       c => String(c.id) === String(row.child_id)
     );
 
@@ -1665,7 +1683,7 @@ const { data: allChildren, error: childrenError } = await supabase
 
 if (childrenError) throw childrenError;
 const child = childId
-  ? childrenCache.find(
+  ? historicalChildren.find(
       c => String(c.id) === String(childId)
     )
   : { name: "All Children" };
@@ -2344,6 +2362,8 @@ supabase.auth.onAuthStateChange((event, session) => {
     accessReady = false;
     clearMfa();
     childrenCache = [];
+    historicalChildren = [];
+    clearProfiles();
     napReminders.clear();
     renderNapReminders();
     showView("login");
@@ -2366,6 +2386,21 @@ setInterval(() => {
   }
 }, 30000);
   
+
+const profileFields = ['name', 'birth_date', 'enrollment_date', 'parent_name', 'parent_phone', 'parent_email', 'emergency_name', 'emergency_phone', 'authorized_pickup', 'allergies', 'special_care', 'schedule_start', 'schedule_end', 'weekly_rate', 'notes'];
+let profileId=null, profileBusy=false, profileEpoch=0;
+function profileStatus(msg){$("profileStatus").textContent=msg;}
+function clearProfiles(){profileEpoch++; profileId=null; $("profileForm").reset(); $("profileEditor").classList.add("hidden"); $("profileList").replaceChildren(); profileStatus("");}
+function editProfile(row){profileId=row?.id||null; $("profileForm").reset(); for(const k of profileFields){let val=row?.[k]??""; if(k.startsWith("schedule_") && val) val=String(val).slice(0,5); $("profile_"+k).value=val;} $("profileEditor").classList.remove("hidden"); $("profileEditor").scrollIntoView({behavior:"smooth"});}
+async function loadProfiles(){const epoch=++profileEpoch; const list=$("profileList"); list.textContent="Cargando..."; try{if(!(await hasMfaSession())) throw Error("Acceso no autorizado"); const {data,error}=await supabase.from("daycare_children").select("id,active,"+profileFields.join(",")).order("name"); if(error)throw error; if(epoch!==profileEpoch || !accessReady || !isViewOpen("manageChildren"))return; list.replaceChildren(); for(const active of [true,false]){const h=document.createElement("h3"); h.textContent=active?"Activos":"Inactivos"; list.append(h); for(const child of (data||[]).filter(c=>c.active===active)){const box=document.createElement("div");box.className="child";const name=document.createElement("strong");name.textContent=child.name; const edit=document.createElement("button");edit.textContent="Editar expediente";edit.onclick=()=>editProfile(child);const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=active?"Desactivar":"Reactivar";toggle.onclick=()=>toggleProfile(child,toggle);box.append(name,edit,toggle);list.append(box);}}}catch(e){if(epoch===profileEpoch)list.textContent="Error: "+e.message;}}
+async function toggleProfile(child,b){if(profileBusy||!confirm((child.active?"Desactivar ":"Reactivar ")+child.name+"?"))return; profileBusy=true;b.disabled=true;try{if(!(await hasMfaSession()))throw Error("Acceso no autorizado");if(child.active){const {data,error}=await supabase.from("daycare_sleep_sessions").select("id").eq("child_id",child.id).is("ended_at",null).limit(1);if(error)throw error;if(data.length)throw Error("Finaliza la siesta activa primero.");const r=await supabase.from("daycare_nap_reminders").select("child_id").eq("child_id",child.id).eq("active",true).limit(1);if(r.error)throw r.error;if(r.data.length)throw Error("Finaliza el recordatorio de siesta primero.");const records=await getRecords(localDate());if(records.some(r=>r.child_id===child.id&&!r.check_out))throw Error("Registra la salida primero.");}const {error}=await supabase.from("daycare_children").update({active:!child.active}).eq("id",child.id).eq("active",child.active).select("id").single();if(error)throw error;await getChildren();if(accessReady&&isViewOpen("manageChildren")){await loadProfiles();profileStatus("Estado actualizado. Historial conservado.");}}catch(e){profileStatus(e.message);}finally{profileBusy=false;b.disabled=false;}}
+$("openProfiles").onclick=()=>{showView("manageChildren");clearProfiles();loadProfiles();};
+$("newProfile").onclick=()=>editProfile(null);
+$("reloadProfiles").onclick=loadProfiles;
+$("cancelProfile").onclick=()=>{$("profileForm").reset();profileId=null;$("profileEditor").classList.add("hidden");};
+$("backProfiles").onclick=()=>{if(profileBusy)return;clearProfiles();showView("dashboard");};
+$("profileForm").onsubmit=async e=>{e.preventDefault();if(profileBusy)return;const payload={};for(const k of profileFields){const v=$("profile_"+k).value.trim();payload[k]=v||null;}if(!payload.name){profileStatus("Introduce el nombre.");return;}if(payload.birth_date&&payload.birth_date>localDate()){profileStatus("Fecha de nacimiento futura.");return;}if(payload.weekly_rate!==null)payload.weekly_rate=Number(payload.weekly_rate);profileBusy=true;$("saveProfile").disabled=true;const id=profileId;try{if(!(await hasMfaSession()))throw Error("Acceso no autorizado");const q=supabase.from("daycare_children");const {error}=await (id?q.update(payload).eq("id",id):q.insert({...payload,active:true})).select("id").single();if(error)throw error;await getChildren();if(accessReady&&isViewOpen("manageChildren")){clearProfiles();await loadProfiles();profileStatus("Expediente guardado.");}}catch(e){profileStatus("Error: "+e.message);}finally{profileBusy=false;$("saveProfile").disabled=false;}};
+
 // Initialize only after every form, handler and synchronization variable exists.
 try {
   const {data,error} = await supabase.auth.getSession();
@@ -2380,3 +2415,4 @@ try {
 </script>
 </body>
 </html>
+
