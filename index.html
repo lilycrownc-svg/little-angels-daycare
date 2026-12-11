@@ -5,6 +5,7 @@
 <link rel="apple-touch-icon" href="https://lilycrownc-svg.github.io/little-angels-daycare/29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
+<!-- RELEASE 2.1.1 - CONTROL DE SUENO -->
 <style>
 * { box-sizing: border-box; }
 body { font-family: Arial, sans-serif; background:#fff7f9; color:#493a44; margin:0; padding:20px; }
@@ -63,6 +64,7 @@ label { display:block; margin-top:10px; font-weight:bold; }
 </section>
 <section id="dashboard" class="hidden">
 <div class="card">
+<button id="updateApp" class="secondary">Actualizar aplicaci&oacute;n</button>
 <h2>Bienvenida &#128151;</h2>
 <p>Tu espacio de Little Angels Daycare.</p>
 <div class="stats"><div class="stat"><strong id="statPresent">--</strong>Presentes</div><div class="stat"><strong id="statSleep">--</strong>Siestas activas</div><div class="stat"><strong id="statDue">--</strong>Revisiones pendientes</div></div>
@@ -91,6 +93,7 @@ label { display:block; margin-top:10px; font-weight:bold; }
   <p>Consulta el reporte individual de cada ni&#241;o y env&#237;alo por mensaje de texto.</p>
   <button id="openParentReports">Abrir reportes para padres</button>
 </div>
+<p class="hint" style="text-align:center">v2.1.1</p>
 </section> 
 <section id="reports" class="hidden">
   <div class="card">
@@ -281,6 +284,7 @@ Fecha final
 </section>
 
 <section id="naps" class="hidden">
+<div class="card"><h2>Control de sue&ntilde;o</h2><p class="hint">Pulsa los botones a la hora real. Las revisiones de seguridad se registran por separado.</p><div id="sleepCards">Cargando...</div></div>
 <div id="napReminders"></div>
 <div class="card">
 <h2>Revisiones de siesta &#128151;</h2>
@@ -892,6 +896,10 @@ if(method === "automatic"){
   if(confirm("\u00bfEl ni\u00f1o contin\u00faa durmiendo?")){
     await startNapReminder(childId, checkedAt);
   }else{
+    const activeSleep=await supabase.from("daycare_sleep_sessions").select("id").eq("child_id",childId).is("ended_at",null).maybeSingle();
+    if(activeSleep.error || activeSleep.data){
+      alert("Para cerrar una siesta activa, usa Ya desperto en Control de sueno.");
+    }else{
     const { error } = await supabase
       .from("daycare_nap_reminders")
       .update({ active: false })
@@ -903,6 +911,7 @@ if(method === "automatic"){
       napReminders.delete(String(childId));
       renderNapReminders();
       await syncNapReminders();
+    }
     }
   }
 }
@@ -1037,6 +1046,7 @@ setMessage("");
 try{
 await getChildren();
 await syncNapReminders(); 
+await refreshSleepCards();
 await loadNapHistory();
 }catch(error){
 setMessage("No se pudieron cargar los ni\u00f1os: "+error.message);
@@ -1287,7 +1297,16 @@ const checkOutText = attendance
       .order("checked_at", {ascending:false}).limit(1).maybeSingle();
     if (lastNapError) throw lastNapError;
     const napLines = ["\u{1f319} Siesta / Nap"];
-    if (!firstNap) {
+    const {data:sleepRows,error:sleepError}=await supabase.from("daycare_sleep_sessions").select("started_at,ended_at").eq("child_id",childId).gte("started_at",start).lt("started_at",end).order("started_at",{ascending:true});
+    if(sleepError) throw sleepError;
+    if(sleepRows?.length){
+      sleepRows.forEach((r,i)=>{
+        napLines.push("Siesta / Nap "+(i+1));
+        napLines.push("Se durmi\u00f3 / Fell asleep: "+attendanceTime(r.started_at));
+        napLines.push("Despert\u00f3 / Woke up: "+(r.ended_at?attendanceTime(r.ended_at):"Pendiente / Pending"));
+        if(r.ended_at){const m=Math.max(0,Math.round((Date.parse(r.ended_at)-Date.parse(r.started_at))/60000));napLines.push("Duraci\u00f3n / Duration: "+Math.floor(m/60)+" h "+m%60+" min");}
+      });
+    } else if (!firstNap) {
       napLines.push("Sin revisiones registradas / No checks recorded");
     } else {
       napLines.push("Durmi\u00f3 (primera revisi\u00f3n) / Fell asleep (first check): " + attendanceTime(firstNap.checked_at));
@@ -1388,6 +1407,64 @@ $("backFromParentReports").onclick = () => {
   setMessage("");
 };
 const napReminders = new Map();
+const sleepBusy = new Set();
+let sleepLoading = false;
+async function refreshSleepCards(){
+  if(sleepLoading || sleepBusy.size || !isViewOpen("naps") || !(await hasMfaSession())) return;
+  sleepLoading=true;
+  const panel=$("sleepCards");
+  try {
+    const {data,error}=await supabase.from("daycare_sleep_sessions").select("id,child_id,started_at").is("ended_at",null);
+    if(error) throw error;
+    if(!accessReady || !isViewOpen("naps")) return;
+    panel.replaceChildren();
+    for(const child of childrenCache){
+      const id=String(child.id), session=(data||[]).find(r=>String(r.child_id)===id);
+      const card=document.createElement("div"); card.className="child";
+      const name=document.createElement("strong"); name.textContent=child.name;
+      const status=document.createElement("p");
+      status.textContent=session ? "Durmiendo desde " + formatTime(session.started_at) : "Sin siesta activa registrada";
+      if(session) status.dataset.sleepStart=session.started_at;
+      const b=document.createElement("button"); b.textContent=session?"Ya despert\u00f3":"Se durmi\u00f3";
+      b.onclick=()=>changeSleep(id,session,b);
+      card.append(name,status,b); panel.append(card);
+    }
+  } catch(e){panel.textContent="No se pudo consultar el sue\u00f1o: "+e.message;}
+  finally {sleepLoading=false;}
+}
+async function changeSleep(id,session,button){
+  if(sleepBusy.has(id)) return;
+  sleepBusy.add(id); button.disabled=true;
+  try {
+    if(!(await hasMfaSession())) throw Error("Inicia sesi\u00f3n nuevamente");
+    const now=new Date().toISOString();
+    if(session){
+      const {error}=await supabase.from("daycare_sleep_sessions").update({ended_at:now}).eq("id",session.id).is("ended_at",null).select("id").single();
+      if(error) throw error;
+      await stopSleepReminder(id);
+    } else {
+      const {error}=await supabase.from("daycare_sleep_sessions").insert({child_id:id,started_at:now});
+      if(error) throw error;
+      if(!(await startNapReminder(id,now))) throw Error("Hora de inicio guardada, pero el recordatorio no pudo confirmarse. Realiza las revisiones manualmente.");
+    }
+    setMessage("Hora de sue\u00f1o guardada.");
+  } catch(e){setMessage("No se pudo completar la operaci\u00f3n: "+e.message);}
+  finally {sleepBusy.delete(id); button.disabled=false; await refreshSleepCards();}
+}
+async function stopSleepReminder(id){
+  const {error}=await supabase.from("daycare_nap_reminders").update({active:false}).eq("child_id",id);
+  if(error) throw Error("Hora guardada, pero no se pudo detener el recordatorio: "+error.message);
+  napReminders.delete(id); renderNapReminders(); await syncNapReminders();
+}
+setInterval(()=>{
+  if(!accessReady || document.hidden) return;
+  for(const el of document.querySelectorAll("[data-sleep-start]")){
+    const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(el.dataset.sleepStart))/60000));
+    el.textContent="Durmiendo desde "+formatTime(el.dataset.sleepStart)+" | "+Math.floor(minutes/60)+" h "+minutes%60+" min";
+  }
+},1000);
+$("updateApp").onclick=()=>{if(confirm("Actualizar ahora? Guarda primero cualquier registro pendiente.")){const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.href);}};
+
 async function syncNapReminders() {
   if (!(await hasMfaSession())) {
     napReminders.clear();
@@ -1434,10 +1511,11 @@ async function startNapReminder(childId, checkedAt) {
 
   if (error) {
     alert("No se pudo sincronizar la alarma: " + error.message);
-    return;
+    return false;
   }
 
   await syncNapReminders();
+  return true;
 }
 
     function renderNapReminders() {
@@ -1509,21 +1587,17 @@ $("napForm").before(panel);
     stop.className = "secondary";
 
     stop.onclick = async () => {
-  if (!(await hasMfaSession())) return;
-  const { error } = await supabase
-    .from("daycare_nap_reminders")
-    .update({ active: false })
-    .eq("child_id", id);
-
-  if (error) {
-    alert("No se pudo desactivar la alarma: " + error.message);
-    return;
-  }
-
-  napReminders.delete(id);
-  renderNapReminders();
-  await syncNapReminders();
-};
+      if(sleepBusy.has(id)) return;
+      stop.disabled=true;
+      try {
+        if(!(await hasMfaSession())) return;
+        const {data,error}=await supabase.from("daycare_sleep_sessions").select("id").eq("child_id",id).is("ended_at",null).maybeSingle();
+        if(error) throw error;
+        if(data) await changeSleep(id,data,stop);
+        else await stopSleepReminder(id);
+      } catch(e){setMessage(e.message);}
+      finally {stop.disabled=false;}
+    };
 
     box.appendChild(stop);
     panel.appendChild(box);
@@ -2183,6 +2257,7 @@ async function refreshSyncedData() {
 
     if (isViewOpen("naps")) {
       await syncNapReminders();
+      await refreshSleepCards();
       await loadNapHistory();
     }
 
@@ -2228,7 +2303,8 @@ async function connectAppSync(session) {
     "daycare_attendance",
     "daycare_absences",
     "daycare_daily_reports",
-    "daycare_nap_checks"
+    "daycare_nap_checks",
+    "daycare_sleep_sessions"
   ];
 
   for (const table of tables) {
@@ -2304,6 +2380,3 @@ try {
 </script>
 </body>
 </html>
-
-
-
