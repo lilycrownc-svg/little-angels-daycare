@@ -22,6 +22,12 @@ button:disabled { opacity:.5; }
 label { display:block; margin-top:10px; font-weight:bold; }
 #message { overflow-wrap:anywhere; white-space:pre-wrap; }
 .hint { color:#766771; font-size:13px; }
+.quickGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.quickGrid button {margin:0;min-height:48px;}
+.stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.stat {background:#fff0f5;border-radius:12px;padding:10px;text-align:center;font-size:13px;}
+.stat strong {display:block;font-size:24px;color:#995275;}
+.quickBox {background:#fff7f9;padding:12px;border-radius:12px;margin:12px 0;}
 </style>
 </head>
 <body>
@@ -59,6 +65,10 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <div class="card">
 <h2>Bienvenida &#128151;</h2>
 <p>Tu espacio de Little Angels Daycare.</p>
+<div class="stats"><div class="stat"><strong id="statPresent">--</strong>Presentes</div><div class="stat"><strong id="statSleep">--</strong>Siestas activas</div><div class="stat"><strong id="statDue">--</strong>Revisiones pendientes</div></div>
+<p class="hint" id="statsStatus" role="status">Consultando datos...</p>
+<button id="refreshStats" class="secondary" type="button">Actualizar resumen</button>
+<div class="quickGrid"><button id="quickMeals" type="button">&#127869; Comidas</button><button id="quickDiapers" type="button">&#128118; Pa&#241;ales</button></div>
 <button id="logout">Cerrar sesi&#243;n</button>
 </div>
 <div class="card">
@@ -122,8 +132,15 @@ label { display:block; margin-top:10px; font-weight:bold; }
     <option value="Potty attempt - no result">Intent&#243; sin &#233;xito</option>
   </select>
 </div>
-      <label for="reportDetails">Detalles</label>
-      <textarea id="reportDetails" rows="3" required
+<div id="mealQuick" class="quickBox" hidden>
+<label for="mealType">Tipo de comida</label><select id="mealType"><option value="">Seleccionar</option><option value="Desayuno / Breakfast">Desayuno / Breakfast</option><option value="Almuerzo / Lunch">Almuerzo / Lunch</option><option value="Snack AM">Snack AM</option><option value="Snack PM">Snack PM</option><option value="Leche / Milk">Leche / Milk</option></select>
+<label for="mealPortion">Cantidad consumida</label><select id="mealPortion"><option value="">Seleccionar (opcional)</option><option value="Comi&#243; todo / Ate all">Todo</option><option value="Mitad / Half">Mitad</option><option value="Poco / A little">Poco</option><option value="Nada / None">Nada</option></select>
+<label for="milkOz">Leche consumida (oz, opcional)</label><input id="milkOz" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 4">
+</div>
+<div id="diaperQuick" class="quickBox" hidden><p class="small">Selecciona uno o varios detalles reales:</p><div class="quickGrid" id="diaperButtons">
+<button type="button" aria-pressed="false" class="secondary" data-detail="Mojado / Wet">Mojado</button><button type="button" aria-pressed="false" class="secondary" data-detail="Seco / Dry">Seco</button><button type="button" aria-pressed="false" class="secondary" data-detail="Pop&#243; / Bowel movement">Pop&#243;</button><button type="button" aria-pressed="false" class="secondary" data-detail="Diarrea / Diarrhea">Diarrea</button><button type="button" aria-pressed="false" class="secondary" data-detail="Crema aplicada / Cream applied">Crema</button><button type="button" aria-pressed="false" class="secondary" data-detail="Cambio de ropa / Clothes changed">Cambio de ropa</button></div></div>
+      <label for="reportDetails">Detalles adicionales</label>
+      <textarea id="reportDetails" rows="3"
         placeholder="Describe lo que ocurri&#243;"></textarea>
 
       <button id="reportSave" type="submit">
@@ -376,6 +393,7 @@ const setMessage=text=>{$("message").textContent=text;};
 function showView(view){
 for(const id of ["login","mfa","dashboard","attendance","naps","reports","parentReports"])
 $(id).classList.toggle("hidden",id!==view);
+if(view==="dashboard") refreshDashboard();
 }
 
 function localDate(date=new Date()){
@@ -1051,7 +1069,7 @@ $("reportForm").addEventListener("submit",async event=>{
   const day=$("reportDate").value;
   const time=$("reportTime").value;
   const category=$("reportCategory").value;
-  const details=$("reportDetails").value.trim();
+  const details=composeReportDetails(category);
 
   if(!childId||!day||!time||!category||!details){
     setMessage("Completa todos los campos.");
@@ -1091,6 +1109,7 @@ $("reportForm").addEventListener("submit",async event=>{
 
     $("reportDetails").value="";
     $("reportCategory").value="";
+    $("reportCategory").dispatchEvent(new Event("change"));
     $("reportHistoryDate").value=day;
     await loadReportHistory();
     
@@ -1527,6 +1546,7 @@ async function connectNapSync(session) {
   napSyncChannel = supabase.channel("nap-reminders-sync")
     .on("postgres_changes", {event:"*",schema:"public",table:"daycare_nap_reminders"}, () => {
       syncNapReminders().catch(console.error);
+      if(isViewOpen("dashboard")) refreshDashboard();
     }).subscribe(status => {
       if (status === "SUBSCRIBED") syncNapReminders().catch(console.error);
     });
@@ -1821,6 +1841,10 @@ $("markAbsent").onclick = () => saveAbsence("absent");
 $("markClosed").onclick = () => saveAbsence("closed"); 
   $("reportCategory").addEventListener("change", () => {
   const isPotty = $("reportCategory").value === "bano";
+  $("mealQuick").hidden = $("reportCategory").value !== "alimentacion";
+  $("diaperQuick").hidden = $("reportCategory").value !== "panales";
+  for(const id of ["mealType","mealPortion","milkOz"]) $(id).value="";
+  for(const b of $("diaperButtons").querySelectorAll("button")){b.setAttribute("aria-pressed","false");b.classList.add("secondary");}
   $("pottyOptions").hidden = !isPotty;
   $("pottyType").required = isPotty;
   $("pottyType").value = "";
@@ -1836,6 +1860,49 @@ $("reportForm").addEventListener("reset", () => {
   $("pottyType").required = false;
 });
 
+function composeReportDetails(category){
+  const parts=[];
+  if(category==="alimentacion"){
+    for(const id of ["mealType","mealPortion"]) if($(id).value) parts.push($(id).value);
+    if($("milkOz").value!=="") parts.push("Leche / Milk: "+$("milkOz").value+" oz");
+  }
+  if(category==="panales") for(const b of $("diaperButtons").querySelectorAll('[aria-pressed="true"]')) parts.push(b.dataset.detail);
+  const notes=$("reportDetails").value.trim(); if(notes) parts.push(notes);
+  return parts.join(" | ");
+}
+for(const b of $("diaperButtons").querySelectorAll("button")) b.onclick=()=>{
+  const selected=b.getAttribute("aria-pressed")!=="true";
+  if(selected && ["Mojado / Wet","Seco / Dry"].includes(b.dataset.detail)) for(const other of $("diaperButtons").querySelectorAll("button")) if(other!==b && ["Mojado / Wet","Seco / Dry"].includes(other.dataset.detail)){other.setAttribute("aria-pressed","false");other.classList.add("secondary");}
+  b.setAttribute("aria-pressed",String(selected)); b.classList.toggle("secondary",!selected);
+};
+async function openQuickCategory(category){
+  await $("openReports").onclick();
+  $("reportCategory").value=category; $("reportCategory").dispatchEvent(new Event("change"));
+}
+$("quickMeals").onclick=()=>openQuickCategory("alimentacion");
+$("quickDiapers").onclick=()=>openQuickCategory("panales");
+let statsRun=0;
+async function refreshDashboard(){
+  const run=++statsRun;
+  if(!accessReady || !isViewOpen("dashboard")) return;
+  for(const id of ["statPresent","statSleep","statDue"]) $(id).textContent="--";
+  $("statsStatus").textContent="Consultando datos...";
+  try{
+    if(!(await hasMfaSession())) throw Error("Acceso no disponible");
+    const day=localDate();
+    const [records, reminders, kids]=await Promise.all([getRecords(day),supabase.from("daycare_nap_reminders").select("child_id,checked_at").eq("active",true),supabase.from("daycare_children").select("id").eq("active",true)]);
+    if(reminders.error || kids.error) throw Error("No se pudo consultar el resumen");
+    if(run!==statsRun || !accessReady || !isViewOpen("dashboard")) return;
+    const active=new Set(kids.data.map(c=>String(c.id)));
+    const present=new Set(records.filter(r=>active.has(String(r.child_id))&&!r.check_out).map(r=>String(r.child_id)));
+    const sleeping=(reminders.data||[]).filter(r=>present.has(String(r.child_id)));
+    $("statPresent").textContent=present.size;
+    $("statSleep").textContent=sleeping.length;
+    $("statDue").textContent=sleeping.filter(r=>Date.now()>=new Date(r.checked_at).getTime()+900000).length;
+    $("statsStatus").textContent="Siestas activas segun recordatorios registrados. Actualizado: "+new Date().toLocaleTimeString();
+  }catch(error){if(run===statsRun && accessReady && isViewOpen("dashboard")) $("statsStatus").textContent="No se pudo actualizar. Intenta de nuevo.";}
+}
+$("refreshStats").onclick=refreshDashboard;
   $("downloadAttendancePdf").onclick = async () => {
   const startDay = $("attendancePdfStart").value;
   const endDay = $("attendancePdfEnd").value;
@@ -2105,6 +2172,7 @@ async function refreshSyncedData() {
   if (!data.session || isViewOpen("login") || isViewOpen("mfa") || !(await hasMfaSession())) return;
 
   try {
+    if (isViewOpen("dashboard")) await refreshDashboard();
     if (isViewOpen("attendance")) {
       await loadAttendance();
 
