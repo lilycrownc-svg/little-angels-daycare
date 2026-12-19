@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="https://lilycrownc-svg.github.io/little-angels-daycare/29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
-<!-- RELEASE 3.9 - MENÚ COMERCIAL 773 Y ALERTAS ALIMENTARIAS (EDICIÓN PERSONAL) -->
+<!-- RELEASE 3.10 - RECUPERACIÓN DE CONTRASEÑA (EDICIÓN PERSONAL) -->
 <style>
 * { box-sizing: border-box; }
 body { font-family: Arial, sans-serif; background:var(--brand-bg); color:#493a44; margin:0; padding:20px; }
@@ -91,9 +91,22 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <input id="password" type="password" placeholder="Contrase&#241;a" autocomplete="current-password" required>
 <button id="loginButton" type="submit" disabled>Iniciar sesi&#243;n</button>
 <button id="resumeSession" type="button" class="secondary" hidden>Recuperar acceso</button>
+<button id="forgotPassword310" type="button" class="secondary" disabled>¿Olvidaste tu contraseña?</button>
 </form>
 </section>
 
+<section id="passwordReset310" class="card hidden" hidden>
+<h2>Crear nueva contraseña</h2>
+<p>Tu correo y la verificación de seguridad ya fueron comprobados. Escribe una nueva contraseña de al menos 12 caracteres.</p>
+<form id="passwordResetForm310">
+<label for="newPassword310">Nueva contraseña</label>
+<input id="newPassword310" type="password" autocomplete="new-password" minlength="12" required>
+<label for="confirmPassword310">Confirmar nueva contraseña</label>
+<input id="confirmPassword310" type="password" autocomplete="new-password" minlength="12" required>
+<button id="savePassword310" type="submit">Guardar nueva contraseña</button>
+<button id="cancelPassword310" type="button" class="secondary">Cancelar y cerrar sesión</button>
+</form>
+</section>
 <section id="mfa" class="card hidden" hidden>
 <h2>&#128272; Verificaci&#243;n de seguridad</h2>
 <div id="mfaSetup" class="hidden">
@@ -115,7 +128,7 @@ label { display:block; margin-top:10px; font-weight:bold; }
 <div class="card homeSummary"><h2>Tu día de hoy 💗</h2><div class="stats"><div class="stat"><strong id="statPresent">--</strong>Presentes</div><div class="stat"><strong id="statSleep">--</strong>Durmiendo</div><div class="stat"><strong id="statDue">--</strong>Por revisar</div></div><p class="hint" id="statsStatus" role="status">Consultando datos...</p><button id="refreshStats" class="homeRefresh" type="button">↻ Actualizar resumen</button></div>
 <div class="card homeCard"><h2>Registro rápido</h2><div class="homeGrid"><button type="button" id="openAttendance" class="homeTile"><span aria-hidden="true">🚪</span>Asistencia</button><button type="button" id="openNaps" class="homeTile"><span aria-hidden="true">🌙</span>Siestas</button><button type="button" id="openGroup" class="homeTile"><span aria-hidden="true">👥</span>Registro grupal</button><button type="button" id="quickMeals" class="homeTile"><span aria-hidden="true">🍎</span>Comidas</button><button type="button" id="quickMilk" class="homeTile"><span aria-hidden="true">🍼</span>Leche</button><button type="button" id="quickDiapers" class="homeTile"><span aria-hidden="true">👶</span>Pañales</button><button type="button" id="quickPotty" class="homeTile"><span aria-hidden="true">🚽</span>Baño</button><button type="button" id="quickActivities" class="homeTile"><span aria-hidden="true">🎨</span>Actividades</button><button type="button" id="openDevelopment" class="homeTile"><span aria-hidden="true">🌱</span>Desarrollo</button><button type="button" id="openPhotos" class="homeTile"><span aria-hidden="true">📸</span>Fotografías</button><button type="button" id="quickNotes" class="homeTile"><span aria-hidden="true">📝</span>Observaciones</button><button type="button" id="openHealth" class="homeTile"><span aria-hidden="true">❤️</span>Salud</button><button type="button" id="openReports" class="homeTile"><span aria-hidden="true">📋</span>Historial diario</button><button type="button" id="openParentReports" class="homeTile"><span aria-hidden="true">💌</span>Reportes a padres</button></div></div>
 <div class="card homeCard"><h2>Organización del daycare</h2><div class="homeGrid homeAdmin"><button type="button" id="openProfiles" class="homeTile"><span aria-hidden="true">📁</span>Expedientes</button><button type="button" id="openLic" class="homeTile"><span aria-hidden="true">🛡️</span>Licensing / Documentos</button><button type="button" id="openCapacity" class="homeTile"><span aria-hidden="true">🧸</span>Vacantes</button><button type="button" id="openWait" class="homeTile"><span aria-hidden="true">📝</span>Lista de espera</button><button type="button" id="openCalendar" class="homeTile"><span aria-hidden="true">📅</span>Calendario</button><button type="button" id="openSafety" class="homeTile"><span aria-hidden="true">🚒</span>Simulacros</button><button type="button" id="openCertificates39" class="homeTile"><span aria-hidden="true">📜</span>Certificados</button><button type="button" id="openPersonalExtras" class="homeTile"><span aria-hidden="true">✓</span>Comprobantes</button><button type="button" id="openMonthly39" class="homeTile"><span aria-hidden="true">🌱</span>Desarrollo mensual</button><button type="button" id="openStaff39" class="homeTile"><span aria-hidden="true">👥</span>Personal</button><button type="button" id="openReview39" class="homeTile"><span aria-hidden="true">📂</span>Revisión de expedientes</button><button type="button" id="openAudit39" class="homeTile"><span aria-hidden="true">📋</span>Historial de cambios</button></div><p class="hint" id="capDash">Consulta las vacantes por edad.</p></div>
-<div class="card homeCard" id="dashboardSafety39"><h2>🔔 Seguridad y vencimientos</h2><div id="dashboardSafetyItems39" class="hint" aria-live="polite">Consultando avisos...</div></div><details class="card homeCard"><summary class="personalConfig39"><span>⚙️ Configuración</span><span aria-hidden="true">›</span></summary><input type="hidden" id="dashboardLanguage" value="es"><p class="hint">Aplicación en español. Puedes elegir el idioma de los reportes en el expediente de cada niño.</p><button id="brandOpen" type="button">🎨 Personalizar mi daycare</button><button id="updateApp" class="secondary" type="button">Actualizar aplicación</button><button id="logout" type="button" class="secondary">Cerrar sesión</button></details><p class="hint" style="text-align:center">v3.9 · Edición personal</p></section> 
+<div class="card homeCard" id="dashboardSafety39"><h2>🔔 Seguridad y vencimientos</h2><div id="dashboardSafetyItems39" class="hint" aria-live="polite">Consultando avisos...</div></div><details class="card homeCard"><summary class="personalConfig39"><span>⚙️ Configuración</span><span aria-hidden="true">›</span></summary><input type="hidden" id="dashboardLanguage" value="es"><p class="hint">Aplicación en español. Puedes elegir el idioma de los reportes en el expediente de cada niño.</p><button id="brandOpen" type="button">🎨 Personalizar mi daycare</button><button id="updateApp" class="secondary" type="button">Actualizar aplicación</button><button id="logout" type="button" class="secondary">Cerrar sesión</button></details><p class="hint" style="text-align:center">v3.10 · Edición personal</p></section> 
 <section id="calendar" class="hidden" hidden><div class="card"><h2>&#128197; Calendario del daycare</h2><div class="quickGrid"><button id="calPrev" type="button">&#8592; Anterior</button><button id="calNext" type="button">Siguiente &#8594;</button></div><h3 id="calMonth" style="text-align:center"></h3><div id="calGrid" class="calGrid"></div><button id="calNew">+ Agregar evento</button><button id="calReload" class="secondary">Actualizar calendario</button><p id="calStatus" role="status"></p></div><div class="card" id="calEditor" hidden><h2 id="calEditTitle">Nuevo evento</h2><form id="calForm"><label>T&#237;tulo en espa&#241;ol</label><input id="calTitle" required maxlength="160"><label>Title in English (opcional)</label><input id="calTitleEn" maxlength="160"><label>Tipo de evento</label><select id="calType"><option value="holiday">D&#237;a festivo</option><option value="closure">Daycare cerrado</option><option value="vacation">Vacaciones</option><option value="birthday">Cumplea&#241;os</option><option value="appointment">Cita</option><option value="activity">Actividad</option><option value="document">Vencimiento de documento</option><option value="emergency_drill">Simulacro de emergencia</option><option value="other">Otro</option></select><label>Fecha inicial</label><input id="calStart" type="date" required><label>Fecha final (opcional)</label><input id="calEnd" type="date"><label><input id="calAllDay" type="checkbox" checked style="width:auto"> Todo el d&#237;a</label><div id="calTimes" hidden><label>Hora inicial</label><input id="calStartTime" type="time"><label>Hora final (opcional)</label><input id="calEndTime" type="time"></div><label>Descripci&#243;n en espa&#241;ol</label><textarea id="calDesc" rows="2"></textarea><label>Description in English (opcional)</label><textarea id="calDescEn" rows="2"></textarea><label><input id="calShare" type="checkbox" style="width:auto"> Permitir preparar aviso para padres</label><p class="hint">No se env&#237;a ning&#250;n mensaje autom&#225;ticamente. No incluyas informaci&#243;n privada en los avisos.</p><button id="calSave" type="submit">Guardar evento</button><button id="calCancel" type="button" class="secondary">Cancelar</button></form></div><div class="card"><h2>Eventos del mes</h2><div id="calList"></div></div><button id="calBack" class="secondary">Volver al inicio</button></section>
 <section id="health" class="hidden" hidden><div class="card"><h2>&#129658; Salud y bienestar</h2><p class="hint">Registra &#250;nicamente hechos reales. Los registros complementan los formularios oficiales y las autorizaciones; no los sustituyen.</p><form id="healthForm"><label>Ni&#241;o</label><select id="healthChild" required></select><label>Fecha y hora del registro</label><input id="healthTime" type="datetime-local" required><label>Tipo de registro</label><select id="healthType" required><option value="">Seleccionar</option><option value="temperature">Temperatura / Temperature</option><option value="symptoms">S&#237;ntomas / Symptoms</option><option value="accident">Accidente / Accident</option><option value="incident">Incidente / Incident</option><option value="medication">Medicamento / Medication</option><option value="parent_notification">Aviso a padres / Parent notification</option></select><div id="hw_temperature_f" hidden><label for="h_temperature_f">Temperatura (&#176;F) / Temperature</label><input id="h_temperature_f" type="number" step="0.1" min="80" max="120"></div><div id="hw_symptoms" hidden><label for="h_symptoms">S&#237;ntomas / Symptoms</label><textarea id="h_symptoms" rows="2"></textarea></div><div id="hw_body_area" hidden><label for="h_body_area">Parte del cuerpo / Body area</label><input id="h_body_area" type="text"></div><div id="hw_description" hidden><label for="h_description">Descripci&#243;n / Description</label><textarea id="h_description" rows="2"></textarea></div><div id="hw_action_taken" hidden><label for="h_action_taken">Atenci&#243;n proporcionada / Action taken</label><textarea id="h_action_taken" rows="2"></textarea></div><div id="hw_medication_name" hidden><label for="h_medication_name">Medicamento / Medication</label><input id="h_medication_name" type="text"></div><div id="hw_medication_dose" hidden><label for="h_medication_dose">Dosis administrada / Dose</label><input id="h_medication_dose" type="text"></div><div id="hw_medication_route" hidden><label for="h_medication_route">V&#237;a de administraci&#243;n / Route</label><input id="h_medication_route" type="text"></div><div id="hw_parent_authorization" hidden><label for="h_parent_authorization">Autorizaci&#243;n documentada / Documented authorization</label><input id="h_parent_authorization" type="checkbox"></div><div id="hw_parent_notified" hidden><label for="h_parent_notified">Padres notificados / Parents notified</label><input id="h_parent_notified" type="checkbox"></div><div id="hw_parent_notified_at" hidden><label for="h_parent_notified_at">Fecha y hora de aviso / Notification time</label><input id="h_parent_notified_at" type="datetime-local"></div><div id="hw_notification_method" hidden><label for="h_notification_method">Medio de aviso / Method</label><input id="h_notification_method" type="text"></div><div id="hw_notified_person" hidden><label for="h_notified_person">Persona notificada / Person notified</label><input id="h_notified_person" type="text"></div><div id="hw_notes" hidden><label for="h_notes">Observaciones / Notes</label><textarea id="h_notes" rows="2"></textarea></div><button id="healthSave" type="submit">Guardar registro</button></form><p id="healthStatus" role="status"></p></div><div class="card"><h2>Historial de salud</h2><label>Ni&#241;o</label><select id="healthHistoryChild"></select><label>Fecha inicial</label><input id="healthStart" type="date"><label>Fecha final</label><input id="healthEnd" type="date"><button id="healthLoad">Consultar historial</button><button id="healthPdf" class="secondary">Descargar PDF individual</button><div id="healthList"></div></div><button id="healthBack" class="secondary">Volver al inicio</button></section>
 <section id="manageChildren" class="hidden" hidden><div class="card"><h2>Administrar ni&#241;os</h2><button id="newProfile">Agregar nuevo ni&#241;o</button><button id="reloadProfiles" class="secondary">Actualizar lista</button><div id="profileList"></div></div><div class="card hidden" id="profileEditor"><h2>Expediente individual</h2><form id="profileForm"><label for="profile_name">Nombre completo</label><input id="profile_name" type="text" required maxlength="200">
@@ -434,6 +447,9 @@ Selecciona un ni&#241;o o Todos los ni&#241;os y el per&#237;odo que deseas desc
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 
+const recoveryFlags310=(()=>{const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);return {recovery:h.get('type')==='recovery'||q.get('type')==='recovery',error:Boolean(h.get('error_code')||q.get('error_code'))};})();
+let recoveryLinkHint310=recoveryFlags310.recovery;
+const recoveryLinkError310=recoveryFlags310.error;
 const supabase=createClient(
 "https://sxadwskxnfkucrzixvvp.supabase.co",
 "sb_publishable_nBZCY0fF6XdJl9I1Y6Mrqg_upzN2WIB",
@@ -503,7 +519,7 @@ async function freshFood39(ids){
 const setMessage=text=>{$("message").textContent=text;};
 
 function showView(view){
-for(const id of ["login","mfa","dashboard","attendance","naps","reports","parentReports","manageChildren","health","calendar","capacity","waitlist","licensing","safety","groupReports","development","photos","branding","personalExtras"])
+for(const id of ["login","mfa","passwordReset310","dashboard","attendance","naps","reports","parentReports","manageChildren","health","calendar","capacity","waitlist","licensing","safety","groupReports","development","photos","branding","personalExtras"])
 { $(id).hidden = id!==view; $(id).classList.toggle("hidden",id!==view); }
 if(view!=="personalExtras") proClear();
 if(view!=="branding") brandClearForm();
@@ -514,7 +530,7 @@ if(view!=="groupReports") clearGroup();
 if(view!=="licensing") licClear();
 if(view!=="safety") safetyClear();
 if(view==="dashboard"){refreshDashboard();refreshSafety39();}else{$("dashboardSafetyItems39").replaceChildren();}
-if(view==="login" || view==="mfa"){brandReset();clearFood39();$("individualFood39").replaceChildren();}
+if(view==="login" || view==="mfa" || view==="passwordReset310"){brandReset();clearFood39();$("individualFood39").replaceChildren();}
 }
 
 function localDate(date=new Date()){
@@ -559,6 +575,77 @@ let authRecoveryRunning = false;
 let authGeneration = 0;
 let explicitAuthBusy = false;
 const authRecoveryButton = $("resumeSession");
+const resetStorage310='little-angels-personal-password-reset-user-v1';
+let resetUser310=null,resetBusy310=false,resetBooted310=false;
+try{resetUser310=sessionStorage.getItem(resetStorage310);}catch{}
+function markReset310(id){
+ resetUser310=id||null;
+ try{if(resetUser310)sessionStorage.setItem(resetStorage310,resetUser310);else sessionStorage.removeItem(resetStorage310);}catch{}
+}
+function clearReset310(){
+ recoveryLinkHint310=false;markReset310(null);
+ $('passwordResetForm310').reset();
+}
+function showPasswordReset310(){
+ accessReady=false;
+ $('password').value='';
+ $('passwordResetForm310').reset();
+ showView('passwordReset310');
+ setMessage('Escribe y confirma tu nueva contraseña.');
+ setTimeout(queueSecureSync,0);
+}
+$('forgotPassword310').onclick=async()=>{
+ if(explicitAuthBusy||authRecoveryRunning||resetBusy310||accessReady)return;
+ const email=$('email');email.value=email.value.trim();
+ if(!email.value||!email.checkValidity()){setMessage('Escribe el correo de tu cuenta para recuperar la contraseña.');email.focus();return;}
+ resetBusy310=true;const button=$('forgotPassword310');button.disabled=true;$('loginButton').disabled=true;
+ try{
+  // Return to this same personal app, never a caller-provided URL.
+  const redirect=new URL(location.href);redirect.search='';redirect.hash='';
+  if(redirect.pathname.endsWith('/index.html'))redirect.pathname=redirect.pathname.slice(0,-'index.html'.length);
+  const {error}=await supabase.auth.resetPasswordForEmail(email.value,{redirectTo:redirect.href});
+  if(error)throw error;
+  setMessage('Si el correo corresponde a una cuenta habilitada, recibirás un enlace para crear una nueva contraseña. Revisa también correo no deseado.');
+ }catch(error){setMessage('No se pudo solicitar el enlace. Revisa tu conexión, espera un minuto e intenta nuevamente.');}
+ finally{resetBusy310=false;button.disabled=false;$('loginButton').disabled=false;}
+};
+$('passwordResetForm310').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(resetBusy310||!resetUser310||!isViewOpen('passwordReset310'))return;
+ const password=$('newPassword310').value,confirmation=$('confirmPassword310').value;
+ if(password.length<12||password!==confirmation){setMessage('Usa al menos 12 caracteres y asegúrate de que las dos contraseñas coincidan.');return;}
+ resetBusy310=true;$('savePassword310').disabled=true;$('cancelPassword310').disabled=true;
+ const requestedUser=resetUser310,generation=authGeneration;
+ let changed=false;
+ try{
+  const {data,error}=await supabase.auth.getUser();
+  if(error||data?.user?.id!==requestedUser)throw Error('El enlace ya no está activo. Solicita otro.');
+  const {data:levels,error:levelError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(levelError||levels?.currentLevel!=='aal2')throw Error('Completa la verificación de seguridad antes de cambiar tu contraseña.');
+  const {data:member,error:memberError}=await supabase.from('daycare_members').select('user_id').eq('user_id',requestedUser).maybeSingle();
+  if(memberError||!member)throw Error('No se pudo confirmar tu autorización.');
+  if(generation!==authGeneration||resetUser310!==requestedUser||!isViewOpen('passwordReset310'))throw Error('La sesión cambió. Solicita otro enlace.');
+  const {error:updateError}=await supabase.auth.updateUser({password});
+  if(updateError)throw updateError;
+  changed=true;
+  clearReset310();accessReady=false;authGeneration++;
+  const result=await supabase.auth.signOut({scope:'local'});
+  if(result.error)throw result.error;
+  showView('login');$('email').value=data.user.email||'';
+  setMessage('Contraseña actualizada. Inicia sesión con tu nueva contraseña.');
+ }catch(error){
+  if(changed){showView('login');setMessage('La contraseña fue actualizada, pero no se pudo confirmar el cierre de sesión. Cierra esta pestaña y vuelve a abrir la app.');}
+  else if(isViewOpen('passwordReset310')){
+   const message=error?.code==='same_password'?'Elige una contraseña distinta a la anterior.':error?.code==='weak_password'?'Elige una contraseña más segura.':error?.code==='reauthentication_needed'?'La sesión necesita una nueva verificación. Cancela y solicita otro enlace.':'No se pudo actualizar la contraseña. Comprueba que tu enlace y verificación sigan vigentes.';
+   setMessage(message);
+  }
+ }finally{$('passwordResetForm310').reset();resetBusy310=false;$('savePassword310').disabled=false;$('cancelPassword310').disabled=false;}
+});
+$('cancelPassword310').onclick=async()=>{
+ if(resetBusy310)return;
+ clearReset310();accessReady=false;authGeneration++;
+ try{await supabase.auth.signOut({scope:'local'});}finally{showView('login');setMessage('Recuperación cancelada. Puedes solicitar un nuevo enlace.');}
+};
 
 function setRecoveryPending(value) {
   authRecoveryPending = value;
@@ -615,7 +702,9 @@ async function checkAccess(user) {
   accessReady = false;
   clearMfa();
   setRecoveryPending(false);
-  if (!user) { showView("login"); setMessage(""); return; }
+  if (!user) { clearReset310();showView("login"); setMessage(recoveryLinkError310?"El enlace de recuperación no es válido o ha caducado. Solicita uno nuevo.":""); return; }
+  if(recoveryLinkHint310&&!recoveryLinkError310){markReset310(user.id);recoveryLinkHint310=false;}
+  if(resetUser310&&resetUser310!==user.id)clearReset310();
   const generation = authGeneration;
   try {
     const {data,error} = await supabase.from("daycare_members")
@@ -635,6 +724,7 @@ async function checkAccess(user) {
     if (generation !== authGeneration) return;
     if (levelError) throw levelError;
     if (levels?.currentLevel === "aal2") {
+      if(resetUser310===user.id){showPasswordReset310();return;}
       accessReady = true;
       $("password").value = "";
       showView("dashboard");
@@ -1196,6 +1286,8 @@ setMessage(error.message);
 
 $("loginForm").addEventListener("submit",async event=>{
 event.preventDefault();
+if(resetBusy310||authRecoveryRunning||explicitAuthBusy)return;
+clearReset310();
 explicitAuthBusy=true;
 setRecoveryPending(false);
 $("loginButton").disabled=true;
@@ -2559,7 +2651,18 @@ function queueSecureSync() {
 }
 
 supabase.auth.onAuthStateChange((event, session) => {
+  if(event==="PASSWORD_RECOVERY"&&session?.user){
+    markReset310(session.user.id);
+    recoveryLinkHint310=false;
+    if(resetBooted310){
+      accessReady=false;
+      const generation=++authGeneration;
+      // Never await an auth operation inside the SDK's callback.
+      setTimeout(()=>{if(generation===authGeneration)void checkAccess(session.user);},0);
+    }
+  }
   if (event === "SIGNED_OUT") {
+    clearReset310();
     authGeneration++;
     setRecoveryPending(false);
     $("loginButton").disabled=false;
@@ -3096,6 +3199,8 @@ try {
   recoveryNotice();
 } finally {
   $("loginButton").disabled = false;
+  $("forgotPassword310").disabled = false;
+  resetBooted310=true;
 }
 const proAuditTables={daycare_children:'Expediente infantil',daycare_daily_reports:'Reporte diario',daycare_nap_checks:'Revisión de siesta',daycare_calendar:'Calendario',daycare_documents:'Documento',daycare_document_files:'Archivo digital',daycare_waitlist:'Lista de espera',daycare_development:'Desarrollo',daycare_certifications:'Certificación',daycare_drills:'Simulacro',daycare_health_records:'Salud'};
 const proDocStatus={pending:'Pendiente',complete:'Completo',not_applicable:'No aplica',needs_update:'Requiere actualización'};
