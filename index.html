@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <link rel="apple-touch-icon" href="https://lilycrownc-svg.github.io/little-angels-daycare/29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
-<!-- RELEASE 3.11 - ASISTENCIA COMPACTA (EDICIÓN PERSONAL) -->
+<!-- RELEASE 3.12 - CORRECCIÓN INDIVIDUAL DE SIESTAS Y PDF (EDICIÓN PERSONAL) -->
 <style>
 * { box-sizing: border-box; }
 body { font-family: Arial, sans-serif; background:var(--brand-bg); color:#493a44; margin:0; padding:20px; }
@@ -1374,6 +1374,43 @@ $("napManualNotes").value="";
 }
 });
 
+let napTimeSaving312=false;
+function editNapTime312(box,record,button){
+ if(napTimeSaving312)return;
+ const list=$("napHistoryList");
+ list.querySelector("form[data-nap-time-editor]")?.remove();
+ const day=localDate(new Date(record.checked_at)),originalTime=timeForInput(record.checked_at);
+ const form=document.createElement("form");form.dataset.napTimeEditor="true";
+ const title=document.createElement("strong");title.textContent="Modificar hora";
+ const date=document.createElement("p");date.className="small";date.textContent="Fecha: "+day;
+ const label=document.createElement("label");label.textContent="Hora de la revisión";
+ const time=document.createElement("input");time.type="time";time.step="60";time.required=true;time.value=originalTime;label.append(time);
+ const hint=document.createElement("p");hint.className="small";hint.textContent="Indica únicamente la hora real de la revisión.";
+ const message=document.createElement("p");message.setAttribute("role","alert");
+ const save=document.createElement("button");save.type="submit";save.textContent="Guardar";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancelar";
+ cancel.onclick=()=>{form.remove();button.focus();};
+ form.append(title,date,label,hint,message,save,cancel);box.append(form);time.focus();
+ form.onsubmit=async event=>{
+  event.preventDefault();if(napTimeSaving312)return;
+  if(time.value===originalTime){form.remove();return;}
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time.value)){message.textContent="Indica una hora válida.";return;}
+  let corrected;
+  try{corrected=toISO(day,time.value);}catch{message.textContent="Hora inválida.";return;}
+  if(!safePast(corrected)||localDate(new Date(corrected))!==day||timeForInput(corrected)!==time.value){message.textContent="Indica una hora válida que ya haya ocurrido.";return;}
+  napTimeSaving312=true;save.disabled=cancel.disabled=time.disabled=true;
+  try{
+   if(!(await hasMfaSession())||!isViewOpen("naps")||!form.isConnected)throw Error("Vuelve a iniciar sesión o abre nuevamente el historial.");
+   const {data,error}=await supabase.rpc("personal_correct_nap_time_312",{p_check_id:record.id,p_expected_at:record.checked_at,p_checked_at:corrected});
+   if(error)throw error;
+   if(data!==true)throw Error("La revisión cambió en otro dispositivo. Consulta el historial nuevamente.");
+   form.remove();
+   if(isViewOpen("naps")){await loadNapHistory();await syncNapReminders();}
+   setMessage("Hora corregida y guardada en la nube.");
+  }catch(error){message.textContent="No se pudo guardar: "+error.message;}
+  finally{napTimeSaving312=false;save.disabled=cancel.disabled=time.disabled=false;}
+ };
+}
 async function loadNapHistory(){
 const day=$("napHistoryDate").value;
 const list=$("napHistoryList");
@@ -1382,7 +1419,7 @@ list.textContent="Cargando revisiones...";
 try{
 const [start,end]=dateRange(day);
 let query=supabase.from("daycare_nap_checks")
-.select("child_id,checked_at,position,breathing,notes,entry_method")
+.select("id,child_id,checked_at,position,breathing,notes,entry_method")
 .gte("checked_at",start).lt("checked_at",end)
 .order("checked_at",{ascending:true});
 if($("napHistoryChild").value)
@@ -1403,7 +1440,10 @@ box.className="child";
 heading.textContent=`${child?.name||"Ni\u00f1o registrado"} \u2014 ${formatTime(record.checked_at)}`;
 details.className="small";
 details.textContent=`${record.entry_method==="manual"?"Manual":"Autom\u00e1tico"} | Posici\u00f3n: ${record.position||"Sin dato"} | Respiraci\u00f3n: ${record.breathing||"Sin dato"}${record.notes?" | Observaciones: "+record.notes:""}`;
-box.append(heading,details);
+const edit=document.createElement("button");
+edit.type="button";edit.textContent="Modificar hora";
+edit.onclick=()=>editNapTime312(box,record,edit);
+box.append(heading,details,edit);
 list.appendChild(box);
 }
 }catch(error){
@@ -2182,7 +2222,6 @@ autoTable(doc, {
   "Time",
   "Position",
   "Breathing",
-  "Entry",
   "Notes"
 ]],
 
@@ -2195,11 +2234,6 @@ autoTable(doc, {
     }),
     positions[r.position] || r.position || "",
     breathing[r.breathing] || r.breathing || "",
-    r.entry_method === "automatic"
-      ? "Real-time"
-      : r.entry_method === "manual"
-        ? "Manual"
-        : r.entry_method || "",
     r.notes || ""
   ]),
 
@@ -2227,8 +2261,7 @@ autoTable(doc, {
   2: { cellWidth: 23 },
   3: { cellWidth: 33 },
   4: { cellWidth: 30 },
-  5: { cellWidth: 22 },
-  6: { cellWidth: "auto" }
+  5: { cellWidth: "auto" }
 },
   didDrawPage: function () {
     doc.setTextColor(183, 110, 149);
@@ -2699,7 +2732,7 @@ async function refreshSyncedData() {
     if (isViewOpen("naps")) {
       await syncNapReminders();
       await refreshSleepCards();
-      await loadNapHistory();
+      if(!$("napHistoryList").querySelector("form[data-nap-time-editor]")&&!napTimeSaving312)await loadNapHistory();
     }
 
     if (isViewOpen("reports")) {
@@ -3159,231 +3192,4 @@ for(const section of document.querySelectorAll('main > section')){
  while(walker.nextNode()){
   const n=walker.currentNode, key=n.nodeValue.trim().replace(/\s+/g,' ');
   if(!Object.hasOwn(ui34Dictionary,key))continue;
-  if(n.parentElement.closest('script,style,textarea,[role=status],#sleepCards,#childrenList,#groupKids,#groupTypes,#groupNoteLabel,#groupSave,#groupStatus'))continue;
-  if(section.id==='dashboard' && menuTexts.some(x=>x[0]===n))continue;
-  ui34Nodes.push([n,n.nodeValue, n.nodeValue.replace(n.nodeValue.trim(),ui34Dictionary[key])]);
- }
- for(const el of section.querySelectorAll('[placeholder],[title],[aria-label]'))for(const attr of ['placeholder','title','aria-label']){
-  const v=el.getAttribute(attr);if(v&&Object.hasOwn(ui34Dictionary,v))ui34Attrs.push([el,attr,v,ui34Dictionary[v]]);
- }
-}
-function ui34Apply(){const en=$('dashboardLanguage').value==='en';document.documentElement.lang=en?'en':'es';for(const p of document.querySelectorAll('main > p'))if(['Que el amor sea tu guía','Let love be your guide'].includes(p.textContent.trim()))p.textContent=en?'Let love be your guide':'Que el amor sea tu guía';for(const [n,es,eng] of ui34Nodes)if(n.isConnected)n.nodeValue=en?eng:es;for(const [el,a,es,eng] of ui34Attrs)if(el.isConnected)el.setAttribute(a,en?eng:es);}
-$('dashboardLanguage').addEventListener('change',ui34Apply);ui34Apply();
-
-
-// Personalización privada, versión 3.5.
-const brandDefaults={daycare_name:'Little Angels Daycare',slogan:'Que el amor sea tu guía',primary_color:'#b96b91',background_color:'#fff7f9',opening_time:'06:00',closing_time:'17:00',operating_days:['monday','tuesday','wednesday','thursday','friday'],logo_path:null};
-const brandFields=['daycare_name','slogan','provider_name','phone','email','address','city','state','zip_code','license_number','opening_time','closing_time'];
-const brandPalette=[['Rosa','#b96b91','#fff7f9'],['Salvia','#72947b','#f1f7f0'],['Azul','#729bc5','#eff5fc'],['Lavanda','#9c83bf','#f6f0fc'],['Bohemio','#b48d69','#faf4eb'],['Turquesa','#578f91','#edf8f7']];
-let brandData={...brandDefaults},brandEpoch=0,brandReady=false,brandBusy=false,brandChoice=0,brandUrl=null,brandLogoImage=null;
-function brandTitle(){return brandData.daycare_name||brandDefaults.daycare_name;}
-function brandSloganFor(lang){return brandData.slogan===brandDefaults.slogan&&lang==='en'?'Let love be your guide':brandData.slogan||'';}
-function brandShade(hex,amount,target=0){const n=parseInt(hex.slice(1),16);return '#'+[16,8,0].map(k=>Math.round(((n>>k)&255)*(1-amount)+target*amount).toString(16).padStart(2,'0')).join('');}
-function brandApply(){const c=/^#[0-9a-f]{6}$/i.test(brandData.primary_color)?brandData.primary_color:brandDefaults.primary_color,bg=/^#[0-9a-f]{6}$/i.test(brandData.background_color)?brandData.background_color:brandDefaults.background_color;const st=document.documentElement.style;st.setProperty('--brand-primary',c);st.setProperty('--brand-dark',c===brandDefaults.primary_color?'#995275':brandShade(c,.30));st.setProperty('--brand-bg',bg);st.setProperty('--brand-soft',brandShade(c,.86,255));st.setProperty('--brand-border',brandShade(c,.67,255));$('brandName').textContent=brandTitle()+' 💗';$('brandSlogan').textContent=brandData.slogan||'';document.title=brandTitle();}
-function brandDropLogo(){if(brandUrl)URL.revokeObjectURL(brandUrl);brandUrl=null;brandLogoImage=null;$('brandLogo').removeAttribute('src');$('brandLogo').hidden=true;}
-function brandClearForm(){if(!$('branding'))return;$('brandForm').reset();for(const k of brandFields)$('brand_'+k).value='';$('brandStatus').textContent='';$('brandLicense').textContent='';$('brandPreviewName').textContent='';$('brandPreviewSlogan').textContent='';}
-function brandReset(){brandEpoch++;brandReady=false;brandData={...brandDefaults};brandDropLogo();brandApply();brandClearForm();}
-async function brandLoad(){const epoch=++brandEpoch;try{if(!await hasMfaSession())return;const {data,error}=await supabase.from('daycare_settings').select('*').eq('id',1).single();if(error)throw error;if(epoch!==brandEpoch||!accessReady)return;brandData={...brandDefaults,...data};brandReady=true;brandApply();brandDropLogo();if(brandData.logo_path&&brandData.logo_path.startsWith('branding/')){const {data:blob,error:e}=await supabase.storage.from('daycare-private-documents').download(brandData.logo_path);if(e)throw e;if(epoch!==brandEpoch||!accessReady)return;brandUrl=URL.createObjectURL(blob);const img=new Image();img.src=brandUrl;await img.decode();if(epoch!==brandEpoch||!accessReady)return;brandLogoImage=img;$('brandLogo').src=brandUrl;$('brandLogo').hidden=false;}}catch(e){if(epoch===brandEpoch&&accessReady){$('brandStatus').textContent='No se pudo cargar toda la configuración: '+e.message;}}}
-function brandPreview(){const p=brandPalette[brandChoice];$('brandPreview').style.background=p[2];$('brandPreviewName').style.color=brandShade(p[1],.3);$('brandPreviewName').textContent=$('brand_daycare_name').value||'Mi daycare';$('brandPreviewSlogan').textContent=$('brand_slogan').value;for(const [i,b] of [...$('brandThemes').children].entries())b.setAttribute('aria-pressed',String(i===brandChoice));}
-for(const [i,p] of brandPalette.entries()){const b=document.createElement('button');b.type='button';const sw=document.createElement('span');sw.style.background=p[1];b.append(sw,document.createTextNode(p[0]));b.onclick=()=>{brandChoice=i;brandPreview();};$('brandThemes').append(b);}
-for(const [i,k] of ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].entries()){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=k;l.append(c,document.createTextNode(['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][i]));$('brandDays').append(l);}
-async function brandOpen(){if(brandBusy)return;showView('branding');$('brandSave').disabled=true;$('brandStatus').textContent='Cargando configuración...';await brandLoad();if(!accessReady||$('branding').hidden)return;if(!brandReady){$('brandStatus').textContent='No se pudo cargar la configuración. Pulsa Actualizar configuración.';return;}for(const k of brandFields)$('brand_'+k).value=(brandData[k]||'').toString().slice(0,k.endsWith('_time')?5:undefined);for(const c of $('brandDays').querySelectorAll('input'))c.checked=(brandData.operating_days||[]).includes(c.value);brandChoice=Math.max(0,brandPalette.findIndex(p=>p[1]===brandData.primary_color));brandPreview();$('brandStatus').textContent='';$('brandSave').disabled=false;try{const {data,error}=await supabase.from('daycare_license_settings').select('license_type').eq('id',1).maybeSingle();if(!error&&data&&!$('branding').hidden)$('brandLicense').textContent='Tipo de licencia: '+(data.license_type==='large'?'Large':'Small')+' (se cambia en Vacantes).';}catch{}}
-$('brandOpen').onclick=brandOpen;$('brandReload').onclick=brandOpen;$('brandBack').onclick=()=>showView('dashboard');$('brand_daycare_name').oninput=brandPreview;$('brand_slogan').oninput=brandPreview;
-$('brandForm').onsubmit=async e=>{e.preventDefault();if(brandBusy||!brandReady)return;brandBusy=true;$('brandSave').disabled=true;const epoch=brandEpoch;try{if(!await hasMfaSession())throw Error('Acceso no autorizado');const row={};for(const k of brandFields){const v=$('brand_'+k).value.trim();row[k]=v||(['slogan'].includes(k)?'':null);}if(!row.daycare_name)throw Error('Escribe el nombre del daycare.');if(row.opening_time&&row.closing_time&&row.opening_time>=row.closing_time)throw Error('La hora de cierre debe ser posterior a la apertura.');row.operating_days=[...$('brandDays').querySelectorAll('input:checked')].map(c=>c.value);row.primary_color=brandPalette[brandChoice][1];row.background_color=brandPalette[brandChoice][2];row.logo_path=$('brandRemove').checked?null:brandData.logo_path;row.updated_at=new Date().toISOString();const file=$('brandFile').files[0];if(file){if(!['image/png','image/jpeg'].includes(file.type)||file.size>10485760||!file.size)throw Error('Selecciona una imagen PNG o JPEG de hasta 10 MB.');const u=URL.createObjectURL(file);let blob;try{const img=new Image();img.src=u;await img.decode();const c=document.createElement('canvas'),scale=Math.min(1,512/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/png'));}finally{URL.revokeObjectURL(u);}if(!blob)throw Error('No se pudo procesar el logotipo.');if(epoch!==brandEpoch||!accessReady)throw Error('Sesión modificada.');row.logo_path='branding/'+crypto.randomUUID()+'.png';const {error}=await supabase.storage.from('daycare-private-documents').upload(row.logo_path,blob,{contentType:'image/png',upsert:false});if(error)throw error;}if(epoch!==brandEpoch||!accessReady)throw Error('Sesión modificada.');const {data,error}=await supabase.from('daycare_settings').update(row).eq('id',1).select('id').single();if(error||!data)throw error||Error('No se guardó la configuración.');await brandLoad();if(!$('branding').hidden){$('brandFile').value='';$('brandRemove').checked=false;$('brandStatus').textContent='✓ Configuración guardada.';}}catch(e){if(!$('branding').hidden)$('brandStatus').textContent='No se pudo guardar: '+e.message;}finally{brandBusy=false;$('brandSave').disabled=!brandReady;}};
-
-// Additive personal administration modules. No commercial endpoints or billing.
-let proPersonalEpoch=0,proPersonalBusy=false;
-function proClear(){proPersonalEpoch++;$('proPersonalBody').replaceChildren();$('proPersonalStatus').textContent='';}
-function proCurrent(e){return accessReady&&e===proPersonalEpoch&&isViewOpen('personalExtras');}
-function proStatus(e,t){if(proCurrent(e))$('proPersonalStatus').textContent=t;}
-function proEl(tag,text='',attrs={}){const el=document.createElement(tag);if(text)el.textContent=text;for(const [k,v] of Object.entries(attrs))el[k]=v;return el;}
-function proButton(t,f){const b=proEl('button',t,{type:'button'});b.onclick=f;return b;}
-function proField(parent,title,type='text',max=120){const l=proEl('label',title);const i=proEl(type==='textarea'?'textarea':'input','',type==='textarea'?{maxLength:max}:{type,maxLength:max});l.append(i);parent.append(l);return i;}
-function proSelect(parent,title,options){const l=proEl('label',title),s=proEl('select');for(const [v,t] of options)s.add(new Option(t,v));l.append(s);parent.append(l);return s;}
-function proCard(t){const c=proEl('div','',{className:'licDoc'});c.append(proEl('h3',t));return c;}
-function proData(r){if(r.error)throw r.error;return r.data;}
-async function proGuard(e,fn){if(proPersonalBusy||!proCurrent(e))return;proPersonalBusy=true;try{if(!await hasMfaSession()||!proCurrent(e))throw Error('Acceso no autorizado');await fn();}catch(err){proStatus(e,err?.message||'No se pudo completar.');}finally{proPersonalBusy=false;}}
-function proMonth(v){return /^\d{4}-\d{2}$/.test(v)?v+'-01':null;}
-function proTime(t){return new Date(t).toLocaleString('es-US');}
-function proName(v){const t=v.trim();if(!t)throw Error('Completa los nombres requeridos.');return t;}
-function proDefaultTime(){const d=new Date();return localDate(d)+'T'+timeForInput(d);}
-const proMethods={in_person:'En persona / In person',email:'Correo / Email',portal:'Portal',other:'Otro / Other'};
-const proRoles={provider:'Proveedora',assistant:'Asistente',substitute:'Suplente',other:'Otro'};
-async function proOpen(mode){if(proPersonalBusy)return;showView('personalExtras');proClear();const e=proPersonalEpoch;proStatus(e,'Cargando...');await proGuard(e,async()=>{
- const b=$('proPersonalBody');
- if(mode==='delivery')await proDelivery(e,b);
- if(mode==='monthly')await proMonthly(e,b);
- if(mode==='staff')await proStaff(e,b);
- if(mode==='review')await proReview(e,b);
- if(mode==='audit')await proAudit(e,b);
- if(proCurrent(e))proStatus(e,'');
-});}
-async function proDelivery(e,root){
- const children=proData(await supabase.from('daycare_children').select('id,name').order('name'));
- if(!proCurrent(e))return;
- const chooser=proCard('Entrega de documentos'),kid=proSelect(chooser,'Niño', [['','Seleccionar'],...children.map(c=>[c.id,c.name])]);root.append(chooser);
- const body=proEl('div');root.append(body);
- async function load(){
-  body.replaceChildren();const child=kid.value;if(!child)return;
-  const results=await Promise.all([supabase.from('daycare_documents').select('id,form_code,form_name,status').eq('child_id',child).neq('status','not_applicable').order('form_code'),supabase.from('daycare_personal_deliveries').select('*').eq('child_id',child).order('delivered_at',{ascending:false})]);
-  const docs=proData(results[0]),rows=proData(results[1]);
-  const voids=rows.length?proData(await supabase.from('daycare_personal_delivery_voids').select('*').in('delivery_id',rows.map(x=>x.id))):[];
-  if(!proCurrent(e)||kid.value!==child)return;
-  body.replaceChildren();
-  const form=proCard('Registrar entrega');
-  if(!docs.length){form.append(proEl('p','Primero guarda el documento correspondiente en Licensing.'));}else{
-   const doc=proSelect(form,'Documento',docs.map(x=>[x.id,x.form_code+' · '+x.form_name]));
-   const recipient=proField(form,'Nombre de quien recibe'),relation=proField(form,'Relación con el niño','text',80);
-   const method=proSelect(form,'Método de entrega',Object.entries(proMethods));
-   const language=proSelect(form,'Idioma del documento',[['es','Español'],['en','English'],['bilingual','Bilingüe']]);
-   const when=proField(form,'Fecha y hora de entrega','datetime-local');when.value=proDefaultTime();
-   const actor=proField(form,'Persona responsable');actor.value=brandData.provider_name||'';
-   const notes=proField(form,'Notas opcionales','textarea',400);
-   const save=proButton('Registrar entrega',()=>proGuard(e,async()=>{
-    if(kid.value!==child)throw Error('Selecciona nuevamente el niño.');
-    const date=new Date(when.value);if(!Number.isFinite(+date)||date>new Date())throw Error('Introduce una fecha válida, no futura.');
-    save.disabled=true;try{
-     proData(await supabase.from('daycare_personal_deliveries').insert({document_id:doc.value,recipient_name:proName(recipient.value),recipient_relationship:relation.value.trim()||null,delivery_method:method.value,language:language.value,responsible_name:proName(actor.value),notes:notes.value.trim()||null,delivered_at:date.toISOString()}));
-     await load();proStatus(e,'Entrega registrada.');}finally{save.disabled=false;}
-   }));form.append(save);
-  }body.append(form);
-  const hist=proCard('Historial de entregas');if(!rows.length)hist.append(proEl('p','Sin entregas registradas.'));
-  for(const r of rows){
-   const v=voids.find(x=>x.delivery_id===r.id),card=proCard(r.form_code+' · '+r.form_name);
-   card.append(proEl('p',proTime(r.delivered_at)+' · '+r.recipient_name),proEl('p',v?'Anulada · '+v.reason:'Registrada'));
-   card.append(proButton('Descargar comprobante PDF',()=>proGuard(e,async()=>{const fresh=proData(await supabase.from('daycare_personal_delivery_voids').select('*').eq('delivery_id',r.id).maybeSingle());if(proCurrent(e))await proReceipt(e,r,fresh); })));
-   if(!v){const details=proEl('details');details.append(proEl('summary','Anular entrega'));const reason=proField(details,'Motivo de anulación','textarea',400),actor=proField(details,'Persona responsable');actor.value=brandData.provider_name||'';
-    details.append(proButton('Confirmar anulación',()=>proGuard(e,async()=>{if(!confirm('La entrega quedará anulada en el historial, sin borrarse. ¿Continuar?'))return;proData(await supabase.from('daycare_personal_delivery_voids').insert({delivery_id:r.id,reason:proName(reason.value),responsible_name:proName(actor.value)}));await load();proStatus(e,'Anulación registrada.');})));card.append(details);}
-   hist.append(card);
-  }body.append(hist);
- }
- kid.onchange=()=>proGuard(e,async()=>{kid.disabled=true;try{await load();}finally{kid.disabled=false;}});
-}
-async function proPdf(e,title,lines,file,onePage=false){
- const {jsPDF}=await import('https://esm.sh/jspdf@2.5.2');
- if(!proCurrent(e)||!await hasMfaSession())return;
- const doc=new jsPDF({unit:'mm',format:'letter'});const width=185;let y=17;doc.setFontSize(14);doc.text(title,15,y);y+=10;doc.setFontSize(10);
- const chunks=lines.flatMap(t=>doc.splitTextToSize(String(t),width));const step=onePage?Math.min(5,(263-y)/Math.max(1,chunks.length)):5;
- if(onePage&&step<3.1)throw Error('El comprobante tiene demasiado texto para una página legible.');
- if(onePage&&step<4)doc.setFontSize(8);
- for(const line of chunks){if(y>264){doc.addPage();y=17;}doc.text(line,15,y);y+=step;}
- if(proCurrent(e))doc.save(file);
-}
-async function proReceipt(e,r,v){const es=r.language!=='en',en=r.language!=='es';const l=(a,b)=>es&&en?a+' / '+b:es?a:b;await proPdf(e,l('Comprobante de entrega','Document delivery receipt'),[
- r.daycare_name,l('Identificador','Receipt ID')+': '+r.id,l('Estado','Status')+': '+(v?l('ANULADO','VOIDED'):l('REGISTRADO','RECORDED')),
- l('Niño','Child')+': '+r.child_name,l('Documento','Document')+': '+r.form_code+' · '+r.form_name,l('Fecha y hora','Date and time')+': '+proTime(r.delivered_at),
- l('Recibido por','Recipient')+': '+r.recipient_name,l('Relación','Relationship')+': '+(r.recipient_relationship||'—'),l('Método','Method')+': '+proMethods[r.delivery_method],
- l('Registrado por','Recorded by')+': '+r.responsible_name,l('Notas','Notes')+': '+(r.notes||'—'),...(v?[l('Anulado por','Voided by')+': '+v.responsible_name,l('Fecha de anulación','Voided at')+': '+proTime(v.created_at),l('Motivo','Reason')+': '+v.reason]:[]),l('Registro administrativo; no sustituye una firma requerida.','Administrative record; does not replace a required signature.')], 'Comprobante-'+r.id+'.pdf',true);}
-async function proMonthly(e,root){
- const children=proData(await supabase.from('daycare_children').select('id,name,preferred_language').order('name'));if(!proCurrent(e))return;
- const card=proCard('Reporte mensual de desarrollo'),kid=proSelect(card,'Niño',[['','Seleccionar'],...children.map(x=>[x.id,x.name])]),month=proField(card,'Mes','month');month.value=localDate().slice(0,7);
- const body=proEl('div');root.append(card,body);
- async function load(){
-  body.replaceChildren();const child=kid.value,start=proMonth(month.value);if(!child||!start)throw Error('Selecciona niño y mes.');
-  const end=new Date(start+'T00:00:00');end.setMonth(end.getMonth()+1);
-  const [n,o]=await Promise.all([supabase.from('daycare_personal_monthly_notes').select('*').eq('child_id',child).eq('month_start',start).order('created_at',{ascending:false}).order('id',{ascending:false}),supabase.from('daycare_development').select('observed_at,observation_es,observation_en,progress_status,notes,include_parent_report').eq('child_id',child).eq('active',true).gte('observed_at',new Date(start+'T00:00:00').toISOString()).lt('observed_at',end.toISOString()).order('observed_at')]);
-  const revisions=proData(n),rows=proData(o);if(!proCurrent(e)||kid.value!==child||proMonth(month.value)!==start)return;
-  const c=proCard('Resumen del mes'),latest=revisions[0];c.append(proEl('p',rows.length+' observaciones registradas · '+rows.filter(x=>x.include_parent_report).length+' autorizadas para reporte.'));
-  const es=proField(c,'Resumen en español','textarea',3000),en=proField(c,'Summary in English','textarea',3000);es.value=latest?.notes_es||'';en.value=latest?.notes_en||'';const status=proSelect(c,'Estado',[['draft','Borrador'],['ready','Listo para compartir']]);status.value=latest?.status||'draft';
-  c.append(proButton('Guardar nueva versión',()=>proGuard(e,async()=>{if(kid.value!==child||proMonth(month.value)!==start)throw Error('Vuelve a consultar el mes.');proData(await supabase.from('daycare_personal_monthly_notes').insert({child_id:child,month_start:start,notes_es:es.value.trim(),notes_en:en.value.trim(),status:status.value}));await load();proStatus(e,'Versión guardada.');})));
-  if(latest?.status==='ready')c.append(proButton('Descargar reporte para padres',()=>proGuard(e,async()=>{
-   if(kid.value!==child||proMonth(month.value)!==start)throw Error('Vuelve a consultar el mes.');
-   if(es.value.trim()!==latest.notes_es||en.value.trim()!==latest.notes_en||status.value!==latest.status)throw Error('Guarda los cambios primero.');
-   const fresh=proData(await supabase.from('daycare_personal_monthly_notes').select('*').eq('child_id',child).eq('month_start',start).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1).maybeSingle());if(fresh?.id!==latest.id)throw Error('El reporte cambió en otro dispositivo. Consulta de nuevo.');
-   const shared=proData(await supabase.from('daycare_development').select('observed_at,observation_es,observation_en,progress_status,notes,include_parent_report').eq('child_id',child).eq('active',true).eq('include_parent_report',true).gte('observed_at',new Date(start+'T00:00:00').toISOString()).lt('observed_at',end.toISOString()).order('observed_at'));
-   const k=children.find(x=>x.id===child),lang=k.preferred_language||'both';const lines=[brandTitle(),k.name+' · '+start.slice(0,7),...(lang!=='en'&&fresh.notes_es?[fresh.notes_es]:[]),...(lang!=='es'&&fresh.notes_en?[fresh.notes_en]:[]),...shared.map(x=>proTime(x.observed_at)+' — '+devText(x,lang))];
-   if(proCurrent(e))await proPdf(e,lang==='en'?'Monthly development report':'Reporte mensual de desarrollo',lines,'Desarrollo-'+start.slice(0,7)+'.pdf');
-  })));
-  if(revisions.length)c.append(proEl('p','Versiones conservadas: '+revisions.length));body.append(c);
- }
- card.append(proButton('Consultar mes',()=>proGuard(e,load)));kid.onchange=month.onchange=()=>body.replaceChildren();
-}
-async function proStaff(e,root){
- const staff=proData(await supabase.from('daycare_personal_staff').select('id,full_name,staff_role,active').order('full_name'));
- const open=proData(await supabase.from('daycare_personal_staff_attendance').select('id,staff_id,check_in,check_out').is('check_out',null));
- if(!proCurrent(e))return;
- root.replaceChildren();const add=proCard('Agregar personal'),name=proField(add,'Nombre completo'),role=proSelect(add,'Función',Object.entries(proRoles));add.append(proButton('Guardar persona',()=>proGuard(e,async()=>{proData(await supabase.from('daycare_personal_staff').insert({full_name:proName(name.value),staff_role:role.value}));await proStaff(e,root);proStatus(e,'Persona registrada.');})));root.append(add);
- const list=proCard('Asistencia actual');for(const s of staff.filter(x=>x.active)){const r=open.find(x=>x.staff_id===s.id),c=proCard(s.full_name+' · '+proRoles[s.staff_role]);if(r)c.append(proEl('p','Entrada: '+proTime(r.check_in)));else c.append(proEl('p','Sin jornada abierta'));c.append(proButton(r?'Registrar salida':'Registrar entrada',()=>proGuard(e,async()=>{if(r){proData(await supabase.from('daycare_personal_staff_attendance').update({check_out:new Date().toISOString()}).eq('id',r.id).is('check_out',null).select('id').single());}else{proData(await supabase.from('daycare_personal_staff_attendance').insert({staff_id:s.id}));}await proStaff(e,root);proStatus(e,'Asistencia registrada.');})));list.append(c);}root.append(list);
- const h=proCard('Historial'),day=proField(h,'Fecha inicial','date'),to=proField(h,'Fecha final','date');day.value=to.value=localDate();const rowsBox=proEl('div');h.append(proButton('Consultar historial',()=>proGuard(e,async()=>{if(!day.value||!to.value||day.value>to.value)throw Error('Revisa las fechas.');const end=new Date(to.value+'T00:00:00');end.setDate(end.getDate()+1);const q=proData(await supabase.from('daycare_personal_staff_attendance').select('staff_id,check_in,check_out').gte('check_in',new Date(day.value+'T00:00:00').toISOString()).lt('check_in',end.toISOString()).order('check_in'));if(!proCurrent(e))return;rowsBox.replaceChildren();const lines=q.map(x=>(staff.find(s=>s.id===x.staff_id)?.full_name||'Personal')+' · '+proTime(x.check_in)+' – '+(x.check_out?proTime(x.check_out):'En jornada'));for(const t of lines)rowsBox.append(proEl('p',t));if(!lines.length)rowsBox.append(proEl('p','Sin registros.'));else rowsBox.append(proButton('Descargar historial PDF',()=>proGuard(e,()=>proPdf(e,'Asistencia del personal',[brandTitle(),...lines],'Asistencia-personal.pdf'))));})),rowsBox);root.append(h);
-}
-$('openPersonalExtras').onclick=()=>proOpen('delivery');
-$('proDeliveryTab').onclick=()=>proOpen('delivery');
-$('proMonthlyTab').onclick=()=>proOpen('monthly');
-$('proStaffTab').onclick=()=>proOpen('staff');
-$('proPersonalBack').onclick=()=>{if(!proPersonalBusy)showView('dashboard');};
-
-// Direct personal shortcuts using the original personal handlers and authorization.
-$('openCertificates39').onclick=()=>{if(safetyBusy)return;safetyOrigin39='dashboard';safetyMode='certs';showView('safety');safetyLoad();};
-$('openMonthly39').onclick=()=>proOpen('monthly');
-$('openStaff39').onclick=()=>proOpen('staff');
-$('openReview39').onclick=()=>proOpen('review');
-$('openAudit39').onclick=()=>proOpen('audit');
-
-// Initialize only after every form, handler and synchronization variable exists.
-try {
-  const {data,error} = await supabase.auth.getSession();
-  if (error) throw error;
-  await checkAccess(data.session?.user);
-} catch(error) {
-  showView("login");
-  recoveryNotice();
-} finally {
-  $("loginButton").disabled = false;
-  $("forgotPassword310").disabled = false;
-  resetBooted310=true;
-}
-const proAuditTables={daycare_children:'Expediente infantil',daycare_daily_reports:'Reporte diario',daycare_nap_checks:'Revisión de siesta',daycare_calendar:'Calendario',daycare_documents:'Documento',daycare_document_files:'Archivo digital',daycare_waitlist:'Lista de espera',daycare_development:'Desarrollo',daycare_certifications:'Certificación',daycare_drills:'Simulacro',daycare_health_records:'Salud'};
-const proDocStatus={pending:'Pendiente',complete:'Completo',not_applicable:'No aplica',needs_update:'Requiere actualización'};
-async function proReview(e,root){
- const children=proData(await supabase.from('daycare_children').select('id,name').order('name'));if(!proCurrent(e))return;
- const c=proCard('Revisión de expedientes'),kid=proSelect(c,'Niño',[['','Seleccionar'],...children.map(x=>[x.id,x.name])]),body=proEl('div');root.append(c,body);
- const reviewLabel=x=>x.review_stale?'Revisión desactualizada':x.review_decision==='verified'?'Revisado':x.review_decision==='needs_review'?'Requiere atención':'Sin revisar';
- const docLabel=x=>x.expiration_date&&x.expiration_date<localDate()&&x.document_status!=='not_applicable'?'Vencido':proDocStatus[x.document_status]||x.document_status;
- async function load(){
-  body.replaceChildren();const child=kid.value;if(!child)return;
-  const rows=proData(await supabase.rpc('personal_document_review_summary',{p_child_id:child}));
-  if(!proCurrent(e)||kid.value!==child)return;
-  if(!rows.length){body.append(proEl('p','No hay documentos registrados. Agrégalos en Licensing.'));return;}
-  body.append(proEl('p',rows.filter(x=>docLabel(x)==='Vencido').length+' vencidos · '+rows.filter(x=>x.document_status!=='not_applicable'&&(x.review_stale||x.review_decision!=='verified')).length+' por revisar.'));
-  body.append(proButton('Descargar resumen administrativo PDF',()=>proGuard(e,async()=>{
-   if(kid.value!==child)return;
-   const current=proData(await supabase.rpc('personal_document_review_summary',{p_child_id:child}));
-   await proPdf(e,'Resumen administrativo de expediente',[brandTitle(),children.find(x=>x.id===child)?.name||'',localDate(),...current.map(x=>x.form_code+' '+x.form_name+' — '+docLabel(x)+' · '+reviewLabel(x)+' · Vence: '+(x.expiration_date||'—')),'Resumen de control interno; no sustituye los formularios oficiales.'],'Expediente-'+localDate()+'.pdf');
-  })));
-  for(const x of rows){
-   const card=proCard(x.form_code+' · '+x.form_name);card.append(proEl('p',docLabel(x)+' · '+reviewLabel(x)),proEl('p','Firma: '+(x.signed_date||'—')+' · Vence: '+(x.expiration_date||'—')));
-   if(x.reviewed_at)card.append(proEl('p','Última revisión: '+proTime(x.reviewed_at)+(x.review_notes?' · '+x.review_notes:'')));
-   const details=proEl('details');details.append(proEl('summary','Registrar revisión'));const decision=proSelect(details,'Resultado',[['verified','Revisado'],['needs_review','Requiere atención']]);const notes=proField(details,'Observaciones','textarea',500);
-   details.append(proButton('Guardar revisión',()=>proGuard(e,async()=>{if(kid.value!==child)throw Error('Selecciona nuevamente el niño.');proData(await supabase.from('daycare_personal_document_reviews').insert({document_id:x.document_id,document_signature:x.document_signature,decision:decision.value,notes:notes.value.trim()}));await load();proStatus(e,'Revisión guardada.');})));card.append(details);body.append(card);
-  }
- }
- kid.onchange=()=>proGuard(e,load);c.append(proButton('Consultar expediente',()=>proGuard(e,load)));
-}
-async function proAudit(e,root){
- const children=proData(await supabase.from('daycare_children').select('id,name').order('name'));if(!proCurrent(e))return;
- const c=proCard('Historial de cambios'),kid=proSelect(c,'Niño',[['','Todos'],...children.map(x=>[x.id,x.name])]),table=proSelect(c,'Tipo de registro',[['','Todos'],...Object.entries(proAuditTables)]),start=proField(c,'Desde','date'),end=proField(c,'Hasta','date'),body=proEl('div');
- const week=new Date();week.setDate(week.getDate()-7);start.value=localDate(week);end.value=localDate();let offset=0;
- async function load(reset){
-  if(!start.value||!end.value||start.value>end.value)throw Error('Revisa las fechas.');
-  if(reset)offset=0;
-  const filter=[kid.value,table.value,start.value,end.value].join('|');
-  const last=new Date(end.value+'T00:00:00');last.setDate(last.getDate()+1);
-  let q=supabase.from('daycare_personal_audit').select('source_table,record_id,child_id,operation,changed_fields,occurred_at').gte('occurred_at',new Date(start.value+'T00:00:00').toISOString()).lt('occurred_at',last.toISOString());
-  if(kid.value)q=q.eq('child_id',kid.value);if(table.value)q=q.eq('source_table',table.value);
-  const rows=proData(await q.order('occurred_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49));
-  if(!proCurrent(e)||filter!==[kid.value,table.value,start.value,end.value].join('|'))return;
-  body.replaceChildren();body.append(proEl('p','Cambios registrados desde esta actualización. No se duplican los datos confidenciales.'));
-  for(const x of rows){const name=children.find(k=>k.id===x.child_id)?.name||'';const card=proCard((proAuditTables[x.source_table]||x.source_table)+(name?' · '+name:''));card.append(proEl('p',proTime(x.occurred_at)+' · '+(x.operation==='DELETE'?'Eliminado':'Modificado')),proEl('p','Referencia: '+x.record_id));if(x.changed_fields.length)card.append(proEl('p','Campos: '+x.changed_fields.join(', ')));body.append(card);}
-  if(!rows.length)body.append(proEl('p','No hay cambios en esta página.'));
-  if(offset>0)body.append(proButton('Anterior',()=>proGuard(e,async()=>{offset=Math.max(0,offset-50);await load(false);})));
-  if(rows.length===50)body.append(proButton('Siguiente',()=>proGuard(e,async()=>{offset+=50;await load(false);})));
- }
- c.append(proButton('Consultar cambios',()=>proGuard(e,()=>load(true))));root.append(c,body);
- for(const field of [kid,table,start,end])field.onchange=()=>{body.replaceChildren();offset=0;};
-}
-$('proReviewTab').onclick=()=>proOpen('review');
-$('proAuditTab').onclick=()=>proOpen('audit');
-
-</script>
-</body>
-</html>
+  if(n.parentElement.closest('script,style,textarea,[role=status],#sleepCards,#c
