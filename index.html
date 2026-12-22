@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="https://lilycrownc-svg.github.io/little-angels-daycare/29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
-<!-- RELEASE 3.12 - CORRECCIÓN INDIVIDUAL DE SIESTAS Y PDF (EDICIÓN PERSONAL) -->
+<!-- RELEASE 3.13 - CONTROL UNIFICADO DE SIESTAS (EDICIÓN PERSONAL) -->
 <style>
 * { box-sizing: border-box; }
 body { font-family: Arial, sans-serif; background:var(--brand-bg); color:#493a44; margin:0; padding:20px; }
@@ -124,6 +124,31 @@ label { display:block; margin-top:10px; font-weight:bold; }
 #attendance .attendanceMore311 summary{cursor:pointer;color:var(--brand-dark)}
 #attendance .attendanceTime311 strong{overflow-wrap:anywhere}
 
+</style>
+<style id="unifiedNap313">
+#sleepCards .napCard313{background:white;border:1px solid var(--brand-border);border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+#sleepCards .napCard313>strong{font-size:18px;line-height:1.25}
+#sleepCards .napState313{font-size:14px;color:#665d64;margin:0}
+#sleepCards .napCard313 .foodAlert772{margin:0}
+#sleepCards .napWaiting313,#sleepCards button.napDue313{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;text-align:center;width:100%;min-height:82px;margin:0;padding:11px;border-radius:11px}
+#sleepCards .napWaiting313{background:var(--brand-soft);color:var(--brand-dark);border:1px solid var(--brand-border)}
+#sleepCards .napWaiting313 span{font-size:13px;font-weight:600}
+#sleepCards .napDigits313{font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+#sleepCards button.napDue313{background:#a33a43;color:white}
+#sleepCards .napDue313 strong{font-size:16px;line-height:1.25}
+#sleepCards .napDue313 small{font-size:12px;font-weight:400}
+#sleepCards .napSlot313 [hidden]{display:none!important}
+#sleepCards .napStart313,#sleepCards .napWake313{min-height:48px;margin:0}
+#sleepCards .napMore313{margin:0}
+#sleepCards .napMore313 summary{color:var(--brand-dark);font-size:13px;text-align:center;padding:8px 0;cursor:pointer}
+#sleepCards .napMore313 button{margin:3px 0;font-size:13px;min-height:44px}
+#napReviewDialog313{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,540px);max-width:100%;max-height:85dvh;overflow:auto;padding:18px 18px max(18px,env(safe-area-inset-bottom));border:0;border-radius:18px 18px 0 0;color:#493a44}
+#napReviewDialog313:not([open]){display:none!important}
+#napReviewDialog313::backdrop{background:#0006}
+#napReviewDialog313 h2{font-size:20px;margin:0 0 10px}
+#napReviewDialog313 label[for="napChild"],#napReviewDialog313 #napChild,#napReviewDialog313 #napChild+.easyGrid{display:none!important}
+#napReviewError313:empty{display:none}
+#napReviewError313{color:#a33a43}
 </style>
 </head>
 <body>
@@ -397,14 +422,13 @@ Fecha final
 </section>
 
 <section id="naps" class="hidden" hidden>
-<div class="card"><h2>Control de sue&ntilde;o</h2><p class="hint">Pulsa los botones a la hora real. Las revisiones de seguridad se registran por separado.</p><div id="sleepCards">Cargando...</div></div>
-<div id="napReminders"></div>
-<div class="card">
-<h2>Revisiones de siesta &#128151;</h2>
+<div class="card"><h2>Control de siestas</h2><p class="hint">Pulsa Se durmió a la hora real. Revisa físicamente al niño y registra lo observado. Mantén la aplicación abierta para ver los avisos.</p><div id="sleepCards">Cargando...</div></div>
+<dialog id="napReviewDialog313" class="card" aria-labelledby="napReviewTitle313">
+<h2 id="napReviewTitle313">Realizar revisión</h2>
 <p class="hint">Registra &#250;nicamente revisiones realmente realizadas. Esta herramienta no sustituye la supervisi&#243;n de seguridad.</p>
 <form id="napForm">
 <label for="napChild">Ni&#241;o</label>
-<select id="napChild" required></select>
+<select id="napChild"></select>
 <label for="napPosition">Posici&#243;n observada</label>
 <select id="napPosition" required>
 <option value="">Seleccionar</option>
@@ -422,9 +446,11 @@ Fecha final
 </select>
 <label for="napNotes">Observaciones (opcional)</label>
 <textarea id="napNotes" rows="2" maxlength="1000" placeholder="Solo observaciones reales"></textarea>
+<p id="napReviewError313" class="hint" role="alert"></p>
 <button id="napAuto" type="submit">Guardar revisi&#243;n con hora actual</button>
+<button id="napCancel313" class="secondary" type="button">Cancelar</button>
 </form>
-</div>
+</dialog>
 
 <div class="card">
 <h2>Registro manual de revisi&#243;n</h2>
@@ -572,6 +598,7 @@ async function freshFood39(ids){
 const setMessage=text=>{$("message").textContent=text;};
 
 function showView(view){
+if(view!=="naps"&&$("napReviewDialog313").open)$("napReviewDialog313").close();
 for(const id of ["login","mfa","passwordReset310","dashboard","attendance","naps","reports","parentReports","manageChildren","health","calendar","capacity","waitlist","licensing","safety","groupReports","development","photos","branding","personalExtras"])
 { $(id).hidden = id!==view; $(id).classList.toggle("hidden",id!==view); }
 if(view!=="attendance"){attendanceEpoch311++;$("childrenList").replaceChildren();$("attendanceMetrics311").textContent="";}
@@ -1331,8 +1358,10 @@ button.disabled=false;
 
 $("napForm").addEventListener("submit",async event=>{
 event.preventDefault();
+if($("napAuto").disabled||!accessReady||!isViewOpen("naps")||!$("napReviewDialog313").open||!napReviewTarget313)return;
+$("napCancel313").disabled=true;$("napReviewError313").textContent="";
 const ok=await saveNap({
-childId:$("napChild").value,
+childId:napReviewTarget313,
 position:$("napPosition").value,
 breathing:$("napBreathing").value,
 notes:$("napNotes").value,
@@ -1340,10 +1369,15 @@ checkedAt:new Date().toISOString(),
 method:"automatic",
 button:$("napAuto")
 });
+$("napCancel313").disabled=false;
 if(ok){
 $("napPosition").value="";
 $("napBreathing").value="";
 $("napNotes").value="";
+$("napReviewDialog313").close();
+if(isViewOpen("naps"))await refreshSleepCards();
+}else if($("napReviewDialog313").open){
+$("napReviewError313").textContent=$("message").textContent;
 }
 });
 
@@ -1371,6 +1405,7 @@ $("napHistoryDate").value=day;
 await loadNapHistory();
 $("napManualTime").value="";
 $("napManualNotes").value="";
+if(isViewOpen("naps"))await refreshSleepCards();
 }
 });
 
@@ -1883,7 +1918,49 @@ $("backFromParentReports").onclick = () => {
 };
 const napReminders = new Map();
 const sleepBusy = new Set();
+const napClockViews313=new Map();
+let napReviewTarget313=null;
 let sleepLoading = false;
+function napNode313(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function napButton313(parent,text,action,cls){const b=napNode313("button",text,cls);b.type="button";b.onclick=action;parent.append(b);return b;}
+function buildSleepCard313(child,session,reminder){
+ const id=String(child.id),card=napNode313("div",undefined,"easySleep napCard313");
+ const active=!!(session||reminder);
+ card.append(napNode313("strong",child.name));appendFoodAlert772(card,child);
+ const state=session?"Durmiendo desde "+formatTime(session.started_at):reminder?"Recordatorio activo · sin hora de inicio":"Despierto";
+ card.append(napNode313("p",state,"napState313"));
+ const more=napNode313("details",undefined,"napMore313");more.append(napNode313("summary","Más opciones"));
+ if(active){
+  const slot=napNode313("div",undefined,"napSlot313"),waiting=napNode313("div",undefined,"napWaiting313");
+  const digits=napNode313("strong","15:00","napDigits313");
+  waiting.append(napNode313("span","Próxima revisión en"),digits);
+  const review=napButton313(slot,"",()=>easyOpenReview(id),"napDue313");review.hidden=true;
+  const late=napNode313("small","Han pasado 15 minutos");
+  review.append(napNode313("strong","🔔 ¡Realizar revisión ahora!"),late);
+  slot.prepend(waiting);card.append(slot);
+  napClockViews313.set(id,{waiting,digits,review,late,session});
+  const wake=napButton313(card,"Ya despertó",()=>session?changeSleep(id,session,wake):stopLegacyReminder313(id,wake),"secondary napWake313");
+  napButton313(more,"Revisión ahora (anticipada)",()=>easyOpenReview(id),"secondary");
+ }else{
+  const start=napButton313(card,"🌙 Se durmió",()=>changeSleep(id,null,start),"napStart313");
+  napButton313(more,"Registrar revisión ahora",()=>easyOpenReview(id),"secondary");
+ }
+ napButton313(more,"Registro manual de revisión",()=>openManualNap313(id),"secondary");
+ card.append(more);
+ return card;
+}
+async function stopLegacyReminder313(id,button){
+ if(sleepBusy.has(id))return;
+ sleepBusy.add(id);button.disabled=true;
+ try{
+  if(!(await hasMfaSession()))throw Error("Inicia sesión nuevamente.");
+  const {data,error}=await supabase.from("daycare_sleep_sessions").select("id,child_id,started_at").eq("child_id",id).is("ended_at",null).maybeSingle();
+  if(error)throw error;
+  if(data){sleepBusy.delete(id);return await changeSleep(id,data,button);}
+  await stopSleepReminder(id);setMessage("Recordatorio detenido.");
+ }catch(e){setMessage(e.message);}
+ finally{sleepBusy.delete(id);button.disabled=false;await refreshSleepCards();}
+}
 async function refreshSleepCards(){
   if(sleepLoading || sleepBusy.size || !isViewOpen("naps")) return;
   if(!(await hasMfaSession())) { if(isViewOpen("naps")) $("sleepCards").textContent=uiT("No se pudo verificar la sesión. Vuelve a intentar.","Could not verify session. Try again."); return; }
@@ -1894,20 +1971,15 @@ async function refreshSleepCards(){
     const {data,error}=await supabase.from("daycare_sleep_sessions").select("id,child_id,started_at").is("ended_at",null);
     if(error) throw error;
     if(!accessReady || !isViewOpen("naps")) return;
-    panel.replaceChildren();
-    for(const child of childrenCache){
-      const id=String(child.id), session=(data||[]).find(r=>String(r.child_id)===id);
-      const card=document.createElement("div"); card.className="easySleep";
-      const name=document.createElement("strong"); name.textContent=child.name;
-      const status=document.createElement("p");
-      status.textContent=session ? uiT("Durmiendo desde ","Sleeping since ") + uiTime(session.started_at) : uiT("Sin siesta activa registrada","No active nap recorded");
-      if(session) status.dataset.sleepStart=session.started_at;
-      const b=document.createElement("button"); b.textContent=session?uiT("Ya despertó","Woke up"):uiT("Se durmió","Fell asleep");
-      b.onclick=()=>changeSleep(id,session,b);
-      card.append(name);appendFoodAlert772(card,child);card.append(status);
-      if(session){const review=document.createElement("button");review.type="button";review.textContent=uiT("✓ Realizar revisión","✓ Record check");review.onclick=()=>easyOpenReview(id);card.append(review);b.className="secondary";}
-      card.append(b); panel.append(card);
+    panel.replaceChildren();napClockViews313.clear();
+    const sessions=new Map((data||[]).map(r=>[String(r.child_id),r]));
+    const all=new Map(childrenCache.map(c=>[String(c.id),c]));
+    for(const id of new Set([...sessions.keys(),...napReminders.keys()])){
+      if(!all.has(id))all.set(id,historicalChildren.find(c=>String(c.id)===id)||{id,name:"Niño registrado"});
     }
+    for(const [id,child] of all)panel.append(buildSleepCard313(child,sessions.get(id),napReminders.get(id)));
+    if(!all.size)panel.textContent="No hay niños activos.";
+    renderNapReminders();
   } catch(e){panel.textContent=uiT("No se pudo consultar el sueño: ","Could not load sleep records: ")+e.message;}
   finally {sleepLoading=false;}
 }
@@ -1935,13 +2007,6 @@ async function stopSleepReminder(id){
   if(error) throw Error("Hora guardada, pero no se pudo detener el recordatorio: "+error.message);
   napReminders.delete(id); renderNapReminders(); await syncNapReminders();
 }
-setInterval(()=>{
-  if(!accessReady || document.hidden) return;
-  for(const el of document.querySelectorAll("[data-sleep-start]")){
-    const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(el.dataset.sleepStart))/60000));
-    el.textContent="Durmiendo desde "+formatTime(el.dataset.sleepStart)+" | "+Math.floor(minutes/60)+" h "+minutes%60+" min";
-  }
-},1000);
 $("updateApp").onclick=()=>{if(confirm("Actualizar ahora? Guarda primero cualquier registro pendiente.")){const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.href);}};
 
 async function syncNapReminders() {
@@ -1997,87 +2062,20 @@ async function startNapReminder(childId, checkedAt) {
   return true;
 }
 
-    function renderNapReminders() {
-  let panel = $("napReminders");
-
-  if (!panel) {
-    panel = document.createElement("div");
-    panel.id = "napReminders";
-
-panel.style.cssText =
-  "width:100%;box-sizing:border-box;" +
-  "margin:15px 0;padding:15px;" +
-  "background:#fff0f5;" +
-  "border:2px solid #b76e95;" +
-  "border-radius:16px;";
-
-$("napForm").before(panel);
-
+function renderNapReminders(){
+ if(!accessReady||document.hidden||!isViewOpen("naps"))return;
+ for(const [id,v] of napClockViews313){
+  const start=v.session?Date.parse(v.session.started_at)+900000:0;
+  const saved=napReminders.get(id)?.due||0,deadline=Math.max(start,saved);
+  if(!Number.isFinite(deadline)||deadline<=0){
+   v.waiting.hidden=true;v.review.hidden=false;v.late.textContent="Verifica la revisión pendiente";continue;
   }
-
-  panel.replaceChildren();
-  panel.hidden = !accessReady || napReminders.size === 0 || document.hidden;
-
-  if (panel.hidden) return;
-
-  for (const [id, reminder] of napReminders) {
-    const remaining = reminder.due - Date.now();
-    const box = document.createElement("div");
-
-    box.style.cssText =
-      "padding:10px;margin-bottom:8px;" +
-      "border-radius:12px;background:white;";
-
-    const title = document.createElement("strong");
-
-    title.textContent = remaining <= 0
-      ? "\u{1f497} Revisar a " + reminder.name
-      : "\u{1f634} " + reminder.name;
-
-    box.appendChild(title);
-
-    const time = document.createElement("p");
-
-    time.textContent = remaining <= 0
-      ? "\u00a1Revisi\u00f3n pendiente!"
-      : "Pr\u00f3xima revisi\u00f3n en " +
-        Math.ceil(remaining / 60000) + " min";
-
-    box.appendChild(time);
-
-    if (remaining <= 0) {
-      const review = document.createElement("button");
-
-      review.textContent = "Realizar revisi\u00f3n";
-      review.onclick = () => {
-        showView("naps");
-        easyOpenReview(id);
-      };
-
-      box.appendChild(review);
-    }
-
-    const stop = document.createElement("button");
-
-    stop.textContent = "Ya despert\u00f3";
-    stop.className = "secondary";
-
-    stop.onclick = async () => {
-      if(sleepBusy.has(id)) return;
-      stop.disabled=true;
-      try {
-        if(!(await hasMfaSession())) return;
-        const {data,error}=await supabase.from("daycare_sleep_sessions").select("id").eq("child_id",id).is("ended_at",null).maybeSingle();
-        if(error) throw error;
-        if(data) await changeSleep(id,data,stop);
-        else await stopSleepReminder(id);
-      } catch(e){setMessage(e.message);}
-      finally {stop.disabled=false;}
-    };
-
-    box.appendChild(stop);
-    panel.appendChild(box);
-  }
+  const ms=deadline-Date.now(),due=ms<=0,sec=due?Math.floor(-ms/1000):Math.ceil(ms/1000);
+  const value=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+  v.waiting.hidden=due;v.review.hidden=!due;
+  if(due)v.late.textContent=sec?"Retraso: "+value:"Han pasado 15 minutos";
+  else v.digits.textContent=value;
+ }
 }
 
 setInterval(renderNapReminders, 1000);
@@ -2095,7 +2093,7 @@ async function connectNapSync(session) {
   }
   napSyncChannel = supabase.channel("nap-reminders-sync")
     .on("postgres_changes", {event:"*",schema:"public",table:"daycare_nap_reminders"}, () => {
-      syncNapReminders().catch(console.error);
+      syncNapReminders().then(()=>{if(isViewOpen("naps"))return refreshSleepCards();}).catch(console.error);
       if(isViewOpen("dashboard")) refreshDashboard();
     }).subscribe(status => {
       if (status === "SUBSCRIBED") syncNapReminders().catch(console.error);
@@ -3086,8 +3084,7 @@ function easyChoices(id, labels={}){
  select.addEventListener('change',draw);draw();return draw;
 }
 function easyCollapseCard(id,title){const card=$(id).closest('.card');const d=document.createElement('details');d.className='easyDetails';const sum=document.createElement('summary');sum.textContent=title;d.append(sum);while(card.firstChild)d.append(card.firstChild);card.append(d);return d;}
-const easyNapReview=easyCollapseCard('napForm','✓ Registrar revisión de sueño');
-easyCollapseCard('napManualForm','🕒 Registro manual de revisión');
+const easyNapManual313=easyCollapseCard('napManualForm','🕒 Registro manual de revisión');
 easyCollapseCard('napHistoryDate','📋 Historial y PDF de siestas');
 easyCollapseCard('manualForm','🕒 Registro manual de asistencia');
 easyCollapseCard('absenceChild','🏠 Ausencias y cierres');
@@ -3096,7 +3093,33 @@ easyCollapseCard('reportHistoryDate','📋 Historial diario');
 const easyNapChild=easyChoices('napChild');
 const easyNapPos=easyChoices('napPosition',{'Boca arriba':'⬆️ Boca arriba','De lado':'↔️ De lado','Boca abajo':'⬇️ Boca abajo'});
 const easyNapBreath=easyChoices('napBreathing',{'Normal':'Normal','Requiere atención':'⚠️ Requiere atención'});
-function easyOpenReview(id){if(!accessReady)return;easyNapReview.open=true;$('napChild').value=id;$('napPosition').value='';$('napBreathing').value='';$('napNotes').value='';easyNapChild();easyNapPos();easyNapBreath();$('napForm').scrollIntoView({behavior:'smooth',block:'start'});}
+function easyOpenReview(id){
+ if(!accessReady||!isViewOpen("naps")||$("napAuto").disabled||sleepBusy.has(String(id)))return;
+ const child=historicalChildren.find(c=>String(c.id)===String(id));
+ if(!child){setMessage("No se pudo identificar al niño. Actualiza el control de siestas.");return;}
+ const dialog=$("napReviewDialog313");
+ if(dialog.open)return;
+ napReviewTarget313=String(id);
+ $("napReviewTitle313").textContent="Revisión · "+child.name;
+ if(![...$("napChild").options].some(o=>o.value===String(id))){const option=document.createElement("option");option.value=id;option.textContent=child.name;$("napChild").append(option);}
+ $("napChild").value=id;$("napPosition").value="";$("napBreathing").value="";$("napNotes").value="";
+ $("napReviewError313").textContent="";
+ easyNapChild();easyNapPos();easyNapBreath();
+ dialog.showModal();
+}
+function openManualNap313(id){
+ if(!accessReady||!isViewOpen("naps"))return;
+ const select=$("napManualChild");
+ if(![...select.options].some(o=>o.value===String(id))){
+  const child=historicalChildren.find(c=>String(c.id)===String(id));
+  if(!child){setMessage("No se pudo identificar al niño.");return;}
+  const option=document.createElement("option");option.value=id;option.textContent=child.name;select.append(option);
+ }
+ select.value=id;easyNapManual313.open=true;$("napManualForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("napCancel313").onclick=()=>{if(!$("napAuto").disabled)$("napReviewDialog313").close();};
+$("napReviewDialog313").addEventListener("cancel",event=>{if($("napAuto").disabled)event.preventDefault();});
+$("napReviewDialog313").addEventListener("close",()=>{napReviewTarget313=null;$("napReviewError313").textContent="";});
 const oldOpenNaps=$('openNaps').onclick;$('openNaps').onclick=async()=>{await oldOpenNaps();if(!isViewOpen('naps')||!accessReady)return;$('napChild').selectedIndex=-1;$('napPosition').value='';$('napBreathing').value='';$('napNotes').value='';easyNapChild();easyNapPos();easyNapBreath();};
 // Clear the visual choices after the original asynchronous submit has reset them.
 $('napForm').addEventListener('submit',()=>{const timer=setInterval(()=>{if(!$('napAuto').disabled){clearInterval(timer);easyNapPos();easyNapBreath();}},150);setTimeout(()=>clearInterval(timer),30000);});
