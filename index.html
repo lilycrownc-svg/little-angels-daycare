@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="https://lilycrownc-svg.github.io/little-angels-daycare/29FCA2C1-72D8-4630-B45F-F1B4C0065BA3.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Angels Daycare</title>
-<!-- RELEASE 3.13 - CONTROL UNIFICADO DE SIESTAS (EDICIÓN PERSONAL) -->
+<!-- RELEASE 3.14 - TRADUCCIÓN DE REPORTES Y RENDIMIENTO (EDICIÓN PERSONAL) -->
 <style>
 * { box-sizing: border-box; }
 body { font-family: Arial, sans-serif; background:var(--brand-bg); color:#493a44; margin:0; padding:20px; }
@@ -605,7 +605,8 @@ if(view!=="attendance"){attendanceEpoch311++;$("childrenList").replaceChildren()
 if(view!=="personalExtras") proClear();
 if(view!=="branding") brandClearForm();
 if(view!=="photos") photoClear();
-if(view!=="parentReports") rpReset();
+if(view!=="parentReports"){rpReset();translationCache314.clear();}
+if(view!=="reports")reportHistoryEpoch314++;
 if(view!=="development") devClear();
 if(view!=="groupReports") clearGroup();
 if(view!=="licensing") licClear();
@@ -624,9 +625,9 @@ return `${y}-${m}-${d}`;
 function uiLang(){return "es";}
 function uiT(es,en){return uiLang()==="en"?en:es;}
 function uiTime(value){return value?new Date(value).toLocaleTimeString(uiT("es-US","en-US"),{hour:"numeric",minute:"2-digit"}):uiT("Sin registrar","Not recorded");}
-function formatTime(value){
-return value?new Date(value).toLocaleTimeString("es-US",{hour:"numeric",minute:"2-digit"}):"Sin registrar";
-}
+const timeFormat314=new Intl.DateTimeFormat("es-US",{hour:"numeric",minute:"2-digit"});
+const timeEnglish314=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit"});
+function formatTime(value){return value?timeFormat314.format(new Date(value)):"Sin registrar";}
 
 function dateRange(day){
 const start=new Date(day+"T00:00:00");
@@ -1020,8 +1021,7 @@ async function loadAttendance(){
  list.setAttribute("aria-busy","true");
  $("attendanceDate").textContent=new Date().toLocaleDateString(uiT("es-US","en-US"),{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  try{
-  await getChildren();
-  const snapshot=await attendanceSnapshot311(day);
+  const [,snapshot]=await Promise.all([getChildren(),attendanceSnapshot311(day)]);
   if(epoch!==attendanceEpoch311||!accessReady||!isViewOpen("attendance"))return;
   list.replaceChildren();
   let open=0,absent=0,closed=0;
@@ -1166,12 +1166,7 @@ async function loadHistory(){
   list.textContent = "Cargando historial...";
 
   try {
-    const records = await getRecords(day);
-
-    const {data: absences, error} = await supabase
-      .from("daycare_absences")
-      .select("child_id,status,notes")
-      .eq("absence_date", day);
+    const [records,{data:absences,error}]=await Promise.all([getRecords(day),supabase.from("daycare_absences").select("child_id,status,notes").eq("absence_date",day)]);
 
     if(error) throw error;
 
@@ -1615,9 +1610,8 @@ $("reportForm").addEventListener("submit",async event=>{
     $("reportCategory").value="";
     $("reportCategory").dispatchEvent(new Event("change"));
     $("reportHistoryDate").value=day;
-    await loadReportHistory();
-    
     setMessage("Reporte guardado en la nube. \u{1f497}");
+    if(accessReady&&isViewOpen("reports"))void loadReportHistory();
 
   }catch(error){
     setMessage("No se pudo guardar: "+error.message);
@@ -1626,12 +1620,15 @@ $("reportForm").addEventListener("submit",async event=>{
   }
 });
 
+let reportHistoryEpoch314=0;
 async function loadReportHistory(){
+  const run=++reportHistoryEpoch314;
   const day=$("reportHistoryDate").value;
   const list=$("reportHistoryList");
 
-  if(!day)return;
-
+  if(!day||!accessReady||!isViewOpen("reports"))return;
+  const filter=$("reportHistoryChild").value;
+  const current=()=>run===reportHistoryEpoch314&&accessReady&&isViewOpen("reports")&&$("reportHistoryDate").value===day&&$("reportHistoryChild").value===filter;
   list.textContent="Cargando reportes...";
 
   try{
@@ -1653,7 +1650,7 @@ async function loadReportHistory(){
 
     const {data,error}=await query;
     if(error)throw error;
-
+    if(!current())return;
     list.replaceChildren();
 
     if(!data?.length){
@@ -1695,8 +1692,7 @@ async function loadReportHistory(){
     }
 
   }catch(error){
-    list.textContent="No se pudo cargar el historial.";
-    setMessage(error.message);
+    if(current()){list.textContent="No se pudo cargar el historial.";setMessage(error.message);}
   }
 }
 
@@ -1727,6 +1723,27 @@ setMessage("Sesi\u00f3n cerrada.");
 
 
 
+// Personal 3.14: translation is optional, bounded, and only runs in parent reports.
+const translationCache314=new Map();
+async function translateParts314(childId,day,wanted,current,output){
+ const pending=wanted.filter(x=>!translationCache314.has(x.key));
+ if(!pending.length)return false;
+ if(!current())return true;
+ output.textContent="Traduciendo el reporte... Puedes volver al menú mientras termina.";
+ const batches=[];let batch=[],chars=0;
+ for(const item of pending){if(item.source.length>40000||item.part>100)continue;if(batch.length>=100||chars+item.source.length>40000){batches.push(batch);batch=[];chars=0;}batch.push(item);chars+=item.source.length;}
+ if(batch.length)batches.push(batch);
+ await Promise.all(batches.slice(0,2).map(async items=>{
+  let timer;
+  try{
+   const result=await Promise.race([supabase.functions.invoke("daycare-translate-report",{body:{child_id:childId,date:day,parts:items.map(({id,part})=>({id,part}))}}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Translation timeout")),8000);})]);
+   if(result.error||!Array.isArray(result.data?.translations)||!current())return;
+   for(const item of items){const match=result.data.translations.find(x=>x.id===item.id&&x.part===item.part&&x.source===item.source);if(typeof match?.english==="string"&&match.english.trim()){if(translationCache314.size>=1000)translationCache314.delete(translationCache314.keys().next().value);translationCache314.set(item.key,match.english.trim());}}
+  }catch{}finally{clearTimeout(timer);}
+ }));
+ return wanted.some(x=>!translationCache314.has(x.key));
+}
+
 async function generateParentReport() {
   rpReset(); const rpRequest=rpEpoch;
   const childId = $("parentReportChild").value;
@@ -1743,64 +1760,29 @@ async function generateParentReport() {
 
   try {
     const child = historicalChildren.find(c => c.id === childId);
-    const {data:languageRow,error:languageError}=await supabase.from("daycare_children").select("preferred_language").eq("id",childId).single();
-    if(languageError)throw languageError;
-    const language=languageRow.preferred_language||"both";
+    const [start,end]=dateRange(day);
+    const scoped=(table,fields,field)=>supabase.from(table).select(fields).eq("child_id",childId).gte(field,start).lt(field,end);
+    const current=()=>rpRequest===rpEpoch&&accessReady&&isViewOpen("parentReports")&&$("parentReportChild").value===childId&&$("parentReportDate").value===day;
+    const [langResult,attendanceResult,dailyResult,firstResult,lastResult,sleepResult,devResult,health]=await Promise.all([
+      supabase.from("daycare_children").select("preferred_language").eq("id",childId).single(),
+      scoped("daycare_attendance","check_in,check_out","check_in").order("check_in",{ascending:true}),
+      scoped("daycare_daily_reports","id,activity_time,category,details","activity_time").order("activity_time",{ascending:true}),
+      scoped("daycare_nap_checks","checked_at","checked_at").order("checked_at",{ascending:true}).limit(1).maybeSingle(),
+      scoped("daycare_nap_checks","checked_at","checked_at").order("checked_at",{ascending:false}).limit(1).maybeSingle(),
+      scoped("daycare_sleep_sessions","started_at,ended_at","started_at").order("started_at",{ascending:true}),
+      scoped("daycare_development","observed_at,observation_es,observation_en,progress_status,notes","observed_at").eq("active",true).eq("include_parent_report",true).order("observed_at"),
+      healthRows(childId,day,day)
+    ]);
+    if(!current())return;
+    for(const r of [langResult,attendanceResult,dailyResult,firstResult,lastResult,sleepResult,devResult])if(r.error)throw r.error;
+    const language=langResult.data.preferred_language||"both";
     const tr=(pair)=>{if(language==="both")return pair;const parts=pair.split(" / ");return parts.length===2?parts[language==="en"?1:0]:pair;};
-    const [start, end] = dateRange(day);
-    const { data: attendanceData, error: attendanceError } =
-  await supabase
-    .from("daycare_attendance")
-    .select("check_in,check_out")
-    .eq("child_id", childId)
-    .gte("check_in", start)
-    .lt("check_in", end)
-    .order("check_in", { ascending: true });
-
-if (attendanceError) throw attendanceError;
-
-const attendance = attendanceData?.[0];
-
-const attendanceTime = value =>
-  value
-    ? new Date(value).toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit"
-      })
-    : tr("Pendiente / Pending");
-
-const checkInText = attendance
-  ? attendanceTime(attendance.check_in)
-  : tr("Sin registrar / Not recorded");
-
-const checkOutText = attendance
-  ? attendanceTime(attendance.check_out)
-  : tr("Sin registrar / Not recorded");
-
-    const { data, error } = await supabase
-      .from("daycare_daily_reports")
-      .select("activity_time,category,details")
-      .eq("child_id", childId)
-      .gte("activity_time", start)
-      .lt("activity_time", end)
-      .order("activity_time", { ascending: true });
-
-    if (error) throw error;
-
-    // Parent report: first and last recorded nap checks for the selected day.
-    const {data: firstNap, error: firstNapError} = await supabase
-      .from("daycare_nap_checks").select("checked_at")
-      .eq("child_id", childId).gte("checked_at", start).lt("checked_at", end)
-      .order("checked_at", {ascending:true}).limit(1).maybeSingle();
-    if (firstNapError) throw firstNapError;
-    const {data: lastNap, error: lastNapError} = await supabase
-      .from("daycare_nap_checks").select("checked_at")
-      .eq("child_id", childId).gte("checked_at", start).lt("checked_at", end)
-      .order("checked_at", {ascending:false}).limit(1).maybeSingle();
-    if (lastNapError) throw lastNapError;
-    const napLines = [tr("\u{1f319} Siesta / Nap")];
-    const {data:sleepRows,error:sleepError}=await supabase.from("daycare_sleep_sessions").select("started_at,ended_at").eq("child_id",childId).gte("started_at",start).lt("started_at",end).order("started_at",{ascending:true});
-    if(sleepError) throw sleepError;
+    const attendance=attendanceResult.data?.[0];
+    const attendanceTime=value=>value?timeEnglish314.format(new Date(value)):tr("Pendiente / Pending");
+    const checkInText=attendance?attendanceTime(attendance.check_in):tr("Sin registrar / Not recorded");
+    const checkOutText=attendance?attendanceTime(attendance.check_out):tr("Sin registrar / Not recorded");
+    const data=dailyResult.data,firstNap=firstResult.data,lastNap=lastResult.data,sleepRows=sleepResult.data,devReport=devResult.data;
+    const napLines=[tr("🌙 Siesta / Nap")];
     if(sleepRows?.length){
       sleepRows.forEach((r,i)=>{
         napLines.push(tr("Siesta / Nap")+" "+(i+1));
@@ -1857,7 +1839,13 @@ const bilingualDetails = {
   "Potty accident": "Accidente / Potty accident",
   "Potty attempt - no result": "Intent\u00f3 sin \u00e9xito / Potty attempt - no result"
 };
-    const records = data || [];
+    const records=data||[];
+    const known = new Set([...Object.values(bilingualDetails),...groupKinds.map(k=>k[2]),...Array.from($("mealType").options,o=>o.value),...Array.from($("mealPortion").options,o=>o.value),...Array.from($("diaperButtons").querySelectorAll("button"),b=>b.dataset.detail),"Feliz / Happy","Tranquilo / Calm","Triste / Sad","Frustrado / Frustrated","Cansado / Tired"]);
+    const fixed=part=>{const p=bilingualDetails[part]||part;if(known.has(p))return tr(p);if(/^Leche \/ Milk: [0-9.]+ oz$/.test(p))return tr("Leche / Milk")+p.slice(p.indexOf(":"));return null;};
+    const wanted=[];
+    if(language!=="es")for(const record of records)if(["alimentacion","observaciones"].includes(record.category))String(record.details??"").trim().split(" | ").forEach((source,part)=>{if(source.trim()&&fixed(source)===null)wanted.push({id:record.id,part,source,key:JSON.stringify([childId,day,record.id,part,source])});});
+    const missing=await translateParts314(childId,day,wanted,current,output);
+    if(!current())return;
 
     if (!records.length) {
       lines.push(tr("No hay registros para esta fecha / No records for this date"));
@@ -1868,22 +1856,21 @@ const bilingualDetails = {
 
         lines.push(category);
         const detail = String(record.details ?? "").trim();
-const known = new Set([...Object.values(bilingualDetails),...groupKinds.map(k=>k[2]),...Array.from($("mealType").options,o=>o.value),...Array.from($("mealPortion").options,o=>o.value),...Array.from($("diaperButtons").querySelectorAll("button"),b=>b.dataset.detail),"Feliz / Happy","Tranquilo / Calm","Triste / Sad","Frustrado / Frustrated","Cansado / Tired"]);
-const rendered=detail.split(" | ").map(part=>{const p=bilingualDetails[part]||part;if(known.has(p))return tr(p);if(/^Leche \/ Milk: [0-9.]+ oz$/.test(p))return tr("Leche / Milk")+p.slice(p.indexOf(":"));return part;}).join(" | ");
+const rendered=detail.split(" | ").map((part,i)=>{const f=fixed(part);if(f!==null)return f;if(language==="es"||!["alimentacion","observaciones"].includes(record.category))return part;const en=translationCache314.get(JSON.stringify([childId,day,record.id,i,part]));return en?(language==="both"&&en!==part?part+" / "+en:en):part;}).join(" | ");
 lines.push(time + " \u2014 " + rendered);
         lines.push("");
       }
     }
 
-    const {data:devReport,error:devReportError}=await supabase.from("daycare_development").select("observed_at,observation_es,observation_en,progress_status,notes").eq("child_id",childId).eq("active",true).eq("include_parent_report",true).gte("observed_at",start).lt("observed_at",end).order("observed_at");
-    if(devReportError)throw devReportError;
     if(devReport?.length){lines.push("",tr("Desarrollo infantil / Child development"));for(const r of devReport){lines.push(formatTime(r.observed_at)+" — "+devText(r,language));}}
-    const health = await healthRows(childId,day,day);
     if(health.length){lines.push("", tr("Salud y bienestar / Health and wellness"));for(const r of health){const h=[new Date(r.recorded_at).toLocaleString(language==="es"?"es-US":"en-US")+" | "+tr(healthTypes[r.record_type]||r.record_type)];for(const k of healthFields){const v=r[k];if(v===null||v===undefined||v==="")continue;h.push(tr(healthLabels[k])+": "+(typeof v==="boolean"?(v?tr("Sí / Yes"):"No"):k==="parent_notified_at"?new Date(v).toLocaleString(language==="es"?"es-US":"en-US"):String(v)));}lines.push(h.join("\n"), "");}}
-    if(language!=="both")lines.push("",language==="en"?"Note: provider-entered text may remain in its original language.":"Nota: el texto libre puede conservar su idioma original.");
+    if(missing)lines.push("",tr("Algunas comidas u observaciones no pudieron traducirse; se muestra el texto original. / Some meals or notes could not be translated; original text is shown."));
+    if(language!=="es")lines.push("",tr("Otros campos de texto libre pueden conservar su idioma original. / Other free-text fields may remain in their original language."));
+    else lines.push("","Nota: otros campos de texto libre pueden conservar su idioma original.");
     if(rpRequest!==rpEpoch||!accessReady||!isViewOpen("parentReports")||$("parentReportChild").value!==childId||$("parentReportDate").value!==day)return;
     const report = lines.join("\n");
     output.textContent = report;
+    if(missing)setMessage("No fue posible traducir todo. Revisa el texto original antes de compartir.");
     output.style.whiteSpace = "pre-wrap";
     rpLoad(childId,day,report,language,rpRequest);
 
@@ -1899,8 +1886,7 @@ lines.push(time + " \u2014 " + rendered);
     };
 
   } catch (error) {
-    output.textContent = "No se pudo preparar el reporte.";
-    setMessage(error.message);
+    if(rpRequest===rpEpoch&&accessReady&&isViewOpen("parentReports")){output.textContent="No se pudo preparar el reporte.";setMessage(error.message);}
   }
 }
 
@@ -2741,7 +2727,7 @@ async function refreshSyncedData() {
       if (
         $("parentReportChild").value &&
         $("parentReportDate").value &&
-        $("parentReportResult").textContent.trim()
+        rpContext
       ) {
         await generateParentReport();
       }
@@ -3199,7 +3185,7 @@ async function rpPdf(){if(rpBusy||!rpContext)return;const epoch=rpEpoch,context=
 $('rpPrepare').onclick=rpPdf;
 $('rpShare').onclick=async()=>{if(!rpPrepared||!rpCurrent(rpEpoch))return;if(!confirm('Confirma que compartirás solo con el tutor autorizado / Confirm authorized guardian only.'))return;try{await navigator.share({files:[rpPrepared]});}catch(e){if(e.name!=='AbortError')$('rpPhotoStatus').textContent='Usa Descargar PDF / Use Download PDF';}};
 $('rpDownload').onclick=()=>{if(!rpPrepared||!rpCurrent(rpEpoch))return;if(!confirm('El PDF contiene información privada. Guárdalo de forma segura / Keep this private PDF secure.'))return;const u=URL.createObjectURL(rpPrepared),a=document.createElement('a');a.href=u;a.download=rpPrepared.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);};
-for(const id of ['parentReportChild','parentReportDate'])$(id).addEventListener('change',()=>{rpReset();$('parentReportResult').textContent='';$('copyParentReport').onclick=null;$('smsParentReport').onclick=null;});
+for(const id of ['parentReportChild','parentReportDate'])$(id).addEventListener('change',()=>{translationCache314.clear();rpReset();$('parentReportResult').textContent='';$('copyParentReport').onclick=null;$('smsParentReport').onclick=null;});
 
 
 // Static interface translations; stored values and user text are unchanged.
